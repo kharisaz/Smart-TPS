@@ -7,7 +7,9 @@ Lapisan penyimpanan SQLite yang memetakan 3 Data Store DFD:
 
 from __future__ import annotations
 import json
+import os
 import sqlite3
+import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -19,10 +21,17 @@ from dataset import (
     generate_7day_history,
 )
 
-DB_PATH = Path(__file__).parent / "smart_tps.db"
+# shortcut: Vercel serverless functions only allow writes in /tmp (ephemeral per warm instance); swap to Turso/Postgres for permanent cloud state.
+DB_PATH = (
+    Path(tempfile.gettempdir()) / "smart_tps.db"
+    if os.getenv("VERCEL")
+    else Path(__file__).parent / "smart_tps.db"
+)
 
 
-def get_conn() -> sqlite3.Connection:
+def get_conn(*, _initializing: bool = False) -> sqlite3.Connection:
+    if not _initializing and not DB_PATH.exists():
+        init_db(force_reset=False)
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL;")
@@ -31,10 +40,13 @@ def get_conn() -> sqlite3.Connection:
 
 
 def init_db(force_reset: bool = False) -> None:
-    if force_reset and DB_PATH.exists():
-        DB_PATH.unlink()
+    if force_reset:
+        for suffix in ("", "-wal", "-shm"):
+            p = Path(f"{DB_PATH}{suffix}")
+            if p.exists():
+                p.unlink()
 
-    conn = get_conn()
+    conn = get_conn(_initializing=True)
     cur = conn.cursor()
 
     cur.executescript(

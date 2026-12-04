@@ -15,7 +15,12 @@ import math
 from typing import Any
 
 import httpx
-from ortools.constraint_solver import pywrapcp, routing_enums_pb2
+
+try:
+    from ortools.constraint_solver import pywrapcp, routing_enums_pb2
+except ImportError:  # shortcut: Vercel omits >200MB ortools+pandas+numpy wheels to stay under 250MB limit; falls back to NN+2-opt CVRP below.
+    pywrapcp = None
+    routing_enums_pb2 = None
 
 from dataset import DEPOT_TPA
 
@@ -130,13 +135,103 @@ def _fetch_osrm_route_geometry(waypoints: list[list[float]]) -> tuple[list[list[
     return waypoints, None, None, False
 
 
+def _two_opt_nodes(route: list[int], dist_matrix: list[list[int]]) -> list[int]:
+    """Perbaiki urutan kunjungan dalam satu truk dengan 2-opt (titik awal & akhir di depot 0)."""
+    if len(route) < 3:
+        return route
+    seq = [0] + list(route) + [0]
+    improved = True
+    while improved:
+        improved = False
+        for i in range(1, len(seq) - 2):
+            for k in range(i + 1, len(seq) - 1):
+                before = dist_matrix[seq[i - 1]][seq[i]] + dist_matrix[seq[k]][seq[k + 1]]
+                after = dist_matrix[seq[i - 1]][seq[k]] + dist_matrix[seq[i]][seq[k + 1]]
+                if after < before:
+                    seq[i : k + 1] = reversed(seq[i : k + 1])
+                    improved = True
+    return seq[1:-1]
+
+
+def _solve_vehicle_node_lists(
+    n: int,
+    demands: list[int],
+    capacities: list[int],
+    dist_matrix: list[list[int]],
+) -> list[list[int]] | None:
+    num_vehicles = len(capacities)
+    if pywrapcp is not None and routing_enums_pb2 is not None:
+        manager = pywrapcp.RoutingIndexManager(n, num_vehicles, 0)
+        routing = pywrapcp.RoutingModel(manager)
+
+        def distance_callback(from_index: int, to_index: int) -> int:
+            return dist_matrix[manager.IndexToNode(from_index)][manager.IndexToNode(to_index)]
+
+        transit_cb_idx = routing.RegisterTransitCallback(distance_callback)
+        routing.SetArcCostEvaluatorOfAllVehicles(transit_cb_idx)
+
+        def demand_callback(from_index: int) -> int:
+            return demands[manager.IndexToNode(from_index)]
+
+        demand_cb_idx = routing.RegisterUnaryTransitCallback(demand_callback)
+        routing.AddDimensionWithVehicleCapacity(demand_cb_idx, 0, capacities, True, "Capacity")
+
+        penalty = 500_000
+        for node in range(1, n):
+            routing.AddDisjunction([manager.NodeToIndex(node)], penalty)
+
+        search_params = pywrapcp.DefaultRoutingSearchParameters()
+        search_params.first_solution_strategy = routing_enums_pb2.FirstSolutionStrategy.PATH_CHEAPEST_ARC
+        search_params.local_search_metaheuristic = routing_enums_pb2.LocalSearchMetaheuristic.GUIDED_LOCAL_SEARCH
+        search_params.time_limit.FromMilliseconds(800)
+
+        solution = routing.SolveWithParameters(search_params)
+        if not solution:
+            return None
+
+        vehicle_routes: list[list[int]] = []
+        for v_idx in range(num_vehicles):
+            if not routing.IsVehicleUsed(solution, v_idx):
+                vehicle_routes.append([])
+                continue
+            idx = routing.Start(v_idx)
+            nodes_v: list[int] = []
+            while not routing.IsEnd(idx):
+                node = manager.IndexToNode(idx)
+                if node != 0:
+                    nodes_v.append(node)
+                idx = solution.Value(routing.NextVar(idx))
+            vehicle_routes.append(nodes_v)
+        return vehicle_routes
+
+    # Pure-Python Capacitated Nearest-Neighbor + 2-Opt fallback for serverless runtimes
+    remaining = set(range(1, n))
+    vehicle_routes = []
+    for v_idx in range(num_vehicles):
+        cap = capacities[v_idx]
+        load = 0
+        curr = 0
+        nodes_v: list[int] = []
+        while remaining:
+            candidates = [nd for nd in remaining if load + demands[nd] <= cap]
+            if not candidates:
+                break
+            nxt = min(candidates, key=lambda nd: dist_matrix[curr][nd])
+            nodes_v.append(nxt)
+            load += demands[nxt]
+            curr = nxt
+            remaining.remove(nxt)
+        vehicle_routes.append(_two_opt_nodes(nodes_v, dist_matrix))
+    return vehicle_routes
+
+
 def _solve_cvrp_internal(
     stops: list[dict[str, Any]],
     vehicle_capacities_m3: list[float],
     fleet_meta: list[dict[str, Any]],
     fetch_street_geometry: bool = True,
 ) -> dict[str, Any]:
-    """Jalankan Google OR-Tools CVRP untuk daftar titik kunjungan tertentu."""
+    """Jalankan CVRP untuk daftar titik kunjungan tertentu."""
     if not stops:
         return {
             "routes": [],
@@ -154,43 +249,13 @@ def _solve_cvrp_internal(
     n = len(locations)
     dist_matrix, dur_matrix, routing_source = _fetch_osrm_matrix(locations)
 
-    # Gunakan satuan 0.1 m³ (integer) agar akurat di OR-Tools
+    # Gunakan satuan 0.1 m³ (integer) agar akurat
     demands = [0] + [max(1, int(round(s["volume_m3"] * 10))) for s in stops]
     capacities = [max(10, int(round(c * 10))) for c in vehicle_capacities_m3]
     num_vehicles = len(capacities)
 
-    manager = pywrapcp.RoutingIndexManager(n, num_vehicles, 0)
-    routing = pywrapcp.RoutingModel(manager)
-
-    def distance_callback(from_index: int, to_index: int) -> int:
-        return dist_matrix[manager.IndexToNode(from_index)][manager.IndexToNode(to_index)]
-
-    transit_cb_idx = routing.RegisterTransitCallback(distance_callback)
-    routing.SetArcCostEvaluatorOfAllVehicles(transit_cb_idx)
-
-    def demand_callback(from_index: int) -> int:
-        return demands[manager.IndexToNode(from_index)]
-
-    demand_cb_idx = routing.RegisterUnaryTransitCallback(demand_callback)
-    routing.AddDimensionWithVehicleCapacity(
-        demand_cb_idx,
-        0,
-        capacities,
-        True,
-        "Capacity",
-    )
-
-    penalty = 500_000
-    for node in range(1, n):
-        routing.AddDisjunction([manager.NodeToIndex(node)], penalty)
-
-    search_params = pywrapcp.DefaultRoutingSearchParameters()
-    search_params.first_solution_strategy = routing_enums_pb2.FirstSolutionStrategy.PATH_CHEAPEST_ARC
-    search_params.local_search_metaheuristic = routing_enums_pb2.LocalSearchMetaheuristic.GUIDED_LOCAL_SEARCH
-    search_params.time_limit.FromMilliseconds(800)
-
-    solution = routing.SolveWithParameters(search_params)
-    if not solution:
+    vehicle_routes = _solve_vehicle_node_lists(n, demands, capacities, dist_matrix)
+    if vehicle_routes is None:
         return {
             "routes": [],
             "total_distance_km": 0.0,
@@ -206,43 +271,41 @@ def _solve_cvrp_internal(
     visited_ids: set[str] = set()
 
     for v_idx in range(num_vehicles):
-        if not routing.IsVehicleUsed(solution, v_idx):
+        nodes_v = vehicle_routes[v_idx]
+        if not nodes_v:
             continue
-        idx = routing.Start(v_idx)
         stop_list = []
         waypoints = [[DEPOT_TPA["lat"], DEPOT_TPA["lng"]]]
         route_dist_m = 0.0
         route_dur_s = 0.0
         route_vol = 0.0
+        prev_n = 0
 
-        while not routing.IsEnd(idx):
-            node = manager.IndexToNode(idx)
-            if node != 0:
-                s = stops[node - 1]
-                visited_ids.add(s["id"])
-                route_vol += s["volume_m3"]
-                stop_list.append(
-                    {
-                        "order": len(stop_list) + 1,
-                        "tps_id": s["id"],
-                        "name": s["name"],
-                        "kelurahan": s["kelurahan"],
-                        "lat": s["lat"],
-                        "lng": s["lng"],
-                        "fill_pct": s["fill_pct"],
-                        "volume_m3": round(s["volume_m3"], 2),
-                        "capacity_m3": s["capacity_m3"],
-                        "status": s["status"],
-                    }
-                )
-                waypoints.append([s["lat"], s["lng"]])
-            prev = idx
-            idx = solution.Value(routing.NextVar(idx))
-            from_n = manager.IndexToNode(prev)
-            to_n = manager.IndexToNode(idx)
-            route_dist_m += dist_matrix[from_n][to_n]
-            route_dur_s += dur_matrix[from_n][to_n]
+        for node in nodes_v:
+            s = stops[node - 1]
+            visited_ids.add(s["id"])
+            route_vol += s["volume_m3"]
+            stop_list.append(
+                {
+                    "order": len(stop_list) + 1,
+                    "tps_id": s["id"],
+                    "name": s["name"],
+                    "kelurahan": s["kelurahan"],
+                    "lat": s["lat"],
+                    "lng": s["lng"],
+                    "fill_pct": s["fill_pct"],
+                    "volume_m3": round(s["volume_m3"], 2),
+                    "capacity_m3": s["capacity_m3"],
+                    "status": s["status"],
+                }
+            )
+            waypoints.append([s["lat"], s["lng"]])
+            route_dist_m += dist_matrix[prev_n][node]
+            route_dur_s += dur_matrix[prev_n][node]
+            prev_n = node
 
+        route_dist_m += dist_matrix[prev_n][0]
+        route_dur_s += dur_matrix[prev_n][0]
         waypoints.append([DEPOT_TPA["lat"], DEPOT_TPA["lng"]])
 
         # Ambil geometri jalan raya riil bila diminta

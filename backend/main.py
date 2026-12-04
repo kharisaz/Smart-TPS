@@ -7,7 +7,9 @@ from __future__ import annotations
 import csv
 import io
 import json
+import os
 import random
+import tempfile
 import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
@@ -33,8 +35,12 @@ from db import get_config_dict, get_conn, init_db, mask_contact
 from telegram_service import dispatch_telegram_notification
 from vrp_solver import haversine_raw_m, solve_smart_tps_vrp
 
-UPLOAD_DIR = Path(__file__).parent / "uploads"
-UPLOAD_DIR.mkdir(exist_ok=True)
+UPLOAD_DIR = (
+    Path(tempfile.gettempdir()) / "smart_tps_uploads"
+    if os.getenv("VERCEL")
+    else Path(__file__).parent / "uploads"
+)
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 
 # ---------- Helper evaluasi status & rule engine (P2) ----------
@@ -1265,6 +1271,6 @@ def satu_data_csv():
 # Serve built frontend from the same service when frontend/dist exists (Docker / production).
 # shortcut: SQLite + uploads live on container disk (reset on free-tier restarts); move to external DB/S3 if persistence across deploys is needed.
 FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
-if FRONTEND_DIST.is_dir():
+if FRONTEND_DIST.is_dir() and not os.getenv("VERCEL"):
     app.mount("/", StaticFiles(directory=str(FRONTEND_DIST), html=True), name="frontend")
 

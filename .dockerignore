@@ -13,3 +13,5 @@ frontend/dist
 .env
 .env.*
 *.log
+*.pdf
+
