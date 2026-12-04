@@ -4,38 +4,49 @@
 @import "@flaticon/flaticon-uicons/css/solid/rounded.css";
 @import "@flaticon/flaticon-uicons/css/brands/all.css";
 
+/*
+  Tema "Vision UI": latar navy gelap dengan cahaya biru, kartu glass,
+  aksen biru #0075FF, chip ikon, dan tipografi putih/abu-abu.
+  Referensi: Vision UI Dashboard (Creative Tim / Simmmple).
+*/
 @theme {
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Uxintace Botanical Forest Palette */
-  --color-forest-950: #0F2A1D;
-  --color-forest-800: #1D3D2B;
-  --color-forest-700: #375534;
-  --color-sage-500: #6B9071;
-  --color-sage-300: #AEC3B0;
-  --color-dew-100: #E3EED4;
+  --color-vui-blue: #0075ff;
+  --color-vui-blue-dark: #0060d1;
+  --color-vui-cyan: #2cd9ff;
+  --color-vui-teal: #4fd1c5;
+  --color-vui-green: #01b574;
+  --color-vui-red: #e31a1a;
+  --color-vui-orange: #f6ad55;
+  --color-vui-purple: #9f7aea;
+  --color-vui-navy: #0f1535;
+  --color-vui-navy-deep: #060b28;
+  --color-vui-chip: #1a1f37;
+  --color-vui-gray: #a0aec0;
+  --color-vui-gray-dark: #718096;
+}
 
-  /* Soft Bento Surfaces */
-  --color-bento-bg: #F5F7F4;
-  --color-bento-hover: #ECF2EA;
-  --color-bento-border: #DCE5DC;
-  --color-bento-muted: #526658;
+:root {
+  color-scheme: dark;
 }
 
 @layer base {
   body {
     font-family: var(--font-sans);
-    background:
-      radial-gradient(circle at 12% 10%, rgba(227, 238, 212, 0.85) 0%, transparent 45%),
-      radial-gradient(circle at 88% 90%, rgba(107, 144, 113, 0.35) 0%, transparent 50%),
-      linear-gradient(135deg, #B8CEB6 0%, #9AB89D 48%, #7FA384 100%);
+    color: #ffffff;
+    background-color: #0b1437;
+    background-image:
+      radial-gradient(1100px 520px at 78% 108%, rgba(0, 117, 255, 0.55), transparent 65%),
+      radial-gradient(800px 420px at 8% -5%, rgba(0, 117, 255, 0.16), transparent 65%),
+      linear-gradient(159deg, #0f123b 14%, #090d2e 56%, #020515 100%);
     background-attachment: fixed;
-    color: #0F2A1D;
+    background-repeat: no-repeat;
     min-height: 100vh;
   }
 
-  /* Restore pointer cursor removed in Tailwind v4 Preflight */
+  /* Kembalikan kursor pointer yang dihapus Preflight Tailwind v4 */
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   select:not(:disabled),
@@ -44,52 +55,134 @@
     cursor: pointer;
   }
 
-  /* WCAG AA/AAA visible focus ring */
+  /* Cincin fokus terlihat (WCAG) */
   :focus-visible {
-    outline: 2px solid #375534;
+    outline: 2px solid #2cd9ff;
     outline-offset: 2px;
   }
+}
+
+/* Kartu kaca khas Vision UI */
+@utility vui-card {
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: linear-gradient(127.09deg, rgba(6, 11, 40, 0.94) 19.41%, rgba(10, 14, 35, 0.49) 76.65%);
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
+  box-shadow: 0 20px 27px rgba(0, 0, 0, 0.08);
+}
+
+/* Panel samping (sidebar) */
+@utility vui-sidebar {
+  border-radius: 20px;
+  background: linear-gradient(95deg, rgba(6, 11, 38, 0.94) 59%, rgba(26, 31, 55, 0.2) 100%);
+  -webkit-backdrop-filter: blur(60px);
+  backdrop-filter: blur(60px);
+}
+
+/* Kartu informasi bergradasi biru (pengganti kartu "Need help?") */
+@utility vui-promo {
+  border-radius: 15px;
+  background:
+    radial-gradient(120% 90% at 85% 0%, rgba(44, 217, 255, 0.55) 0%, transparent 55%),
+    linear-gradient(145deg, #0075ff 0%, #4318ff 55%, #1a1470 100%);
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Signature Bento Visual Surfaces (Inspired by Reference Dashboard) */
+/* Kontrol formulir: gelap, transparan, tepi tipis (di luar layer agar menang atas utilitas) */
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+select,
+textarea {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.04);
+  border-color: rgba(226, 232, 240, 0.22);
+  border-radius: 12px;
+}
+
+input:not([type='checkbox']):not([type='radio']):focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #0075ff;
+  box-shadow: 0 0 0 3px rgba(0, 117, 255, 0.25);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #718096;
+}
+
+input[type='file'] {
+  color: #a0aec0;
+}
+
+input[type='file']::file-selector-button {
+  margin-right: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(0, 117, 255, 0.2);
+  color: #ffffff;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+select option {
+  background-color: #0f1535;
+  color: #ffffff;
+}
+
+/* Scrollbar tipis */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(160, 174, 192, 0.35) transparent;
+}
+
+/* Ikon chip Vision UI: kotak rounded biru berisi ikon putih */
+@utility vui-icon-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0075ff 0%, #2cd9ff 140%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 117, 255, 0.35);
+}
+
+/* Bilah bergaris (progress / spektrum ambang) dalam palet Vision UI */
 .bg-hatched-track {
   background-image: repeating-linear-gradient(
     -55deg,
-    #F4F7F3 0px,
-    #F4F7F3 5px,
-    #E8EFE6 5px,
-    #E8EFE6 10px
+    rgba(255, 255, 255, 0.04) 0px,
+    rgba(255, 255, 255, 0.04) 5px,
+    rgba(255, 255, 255, 0.08) 5px,
+    rgba(255, 255, 255, 0.08) 10px
   );
 }
 
 .bg-hatched-green {
   background-image: repeating-linear-gradient(
     -60deg,
-    #4F8A49 0px,
-    #4F8A49 5px,
-    #6BC25E 5px,
-    #6BC25E 9px
+    #01b574 0px,
+    #01b574 5px,
+    #2dd99a 5px,
+    #2dd99a 9px
   );
 }
 
 .bg-hatched-amber {
   background-image: repeating-linear-gradient(
     -60deg,
-    #E5A923 0px,
-    #E5A923 5px,
-    #F8CA4D 5px,
-    #F8CA4D 9px
+    #f6ad55 0px,
+    #f6ad55 5px,
+    #f8c47e 5px,
+    #f8c47e 9px
   );
-}
-
-.bg-soil-card {
-  background:
-    radial-gradient(circle at 82% 22%, rgba(227, 238, 212, 0.38) 0%, transparent 42%),
-    linear-gradient(150deg, #375534 0%, #587D5C 52%, #6B9071 100%);
 }
 
 .ruler-ticks {
@@ -102,26 +195,80 @@
   );
 }
 
-/* Leaflet Customizations */
+/* ---------- Peta Leaflet bergaya gelap ---------- */
 .leaflet-container {
   font-family: var(--font-sans);
   z-index: 1;
-  background: #E6EFE4;
+  background: #0b1437;
+}
+
+/* Ubin OpenStreetMap dibalik jadi gelap kebiruan tanpa ganti penyedia peta.
+   Hanya untuk layer OSM; citra satelit dibiarkan apa adanya. */
+.vui-dark-tiles {
+  filter: invert(1) hue-rotate(198deg) brightness(0.82) contrast(0.92) saturate(0.55);
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #0f1535;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .leaflet-popup-content-wrapper {
-  border-radius: 18px;
-  border: 1px solid rgba(174, 195, 176, 0.65);
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 14px 34px rgba(15, 42, 29, 0.16);
-  color: #0F2A1D;
+  border-radius: 15px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
 }
 
-.leaflet-popup-tip {
-  background: rgba(255, 255, 255, 0.96);
+.leaflet-container a.leaflet-popup-close-button {
+  color: #a0aec0;
 }
 
+.leaflet-bar a,
+.leaflet-bar a:hover {
+  background-color: #0f1535;
+  color: #ffffff;
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+.leaflet-bar a:hover {
+  background-color: #1a1f37;
+}
+
+.leaflet-bar {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: none;
+}
+
+.leaflet-control-attribution {
+  background: rgba(6, 11, 40, 0.8) !important;
+  color: #a0aec0 !important;
+}
+
+.leaflet-control-attribution a {
+  color: #2cd9ff !important;
+}
+
+/* ---------- Grafik Recharts ---------- */
+.recharts-default-tooltip {
+  background-color: #0f1535 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+
+.recharts-tooltip-label,
+.recharts-tooltip-item {
+  color: #ffffff !important;
+}
+
+.recharts-cartesian-axis-tick-value {
+  fill: #a0aec0;
+}
+
+/* Marker divIcon (TPS, depot, laporan) tanpa latar bawaan Leaflet */
 .tps-div-icon {
   background: transparent !important;
   border: none !important;

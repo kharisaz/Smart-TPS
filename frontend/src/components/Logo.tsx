@@ -1,12 +1,15 @@
+import { useId } from 'react';
+
 interface LogoProps {
   size?: number;
-  /** Show "Smart-TPS / DLH Kota Malang" wordmark beside the mark */
+  /** Show "SMART-TPS / DLH Kota Malang" wordmark beside the mark */
   withWordmark?: boolean;
   className?: string;
 }
 
-/** Smart-TPS logo: map pin (location) + leaf (eco) + signal arcs (IoT sensor). */
+/** Smart-TPS logo (Vision UI): kotak rounded gradien biru berisi ikon tempat sampah. */
 export function Logo({ size = 44, withWordmark = false, className = '' }: LogoProps) {
+  const gradId = `logo-bg-${useId().replace(/:/g, '')}`;
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <svg
@@ -15,35 +18,34 @@ export function Logo({ size = 44, withWordmark = false, className = '' }: LogoPr
         viewBox="0 0 64 64"
         role="img"
         aria-label="Logo Smart-TPS"
-        className="shrink-0"
+        className="shrink-0 drop-shadow-[0_4px_12px_rgba(0,117,255,0.45)]"
       >
         <defs>
-          <linearGradient id="logo-bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#1D3D2B" />
-            <stop offset="1" stopColor="#0F2A1D" />
+          <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#0075FF" />
+            <stop offset="1" stopColor="#2CD9FF" />
           </linearGradient>
         </defs>
-        <rect width="64" height="64" rx="18" fill="url(#logo-bg)" />
-        <path
-          d="M32 12C23.7 12 17 18.7 17 27c0 10 11 18 15 24 4-6 15-14 15-24 0-8.300-6.700-15-15-15Z"
-          fill="#E3EED4"
-        />
-        <path d="M32 35.500c-6-2.500-7-8.500 0-15 7 6.500 6 12.500 0 15Z" fill="#375534" />
-        <path d="M32 34V25" stroke="#E3EED4" strokeWidth="1.400" strokeLinecap="round" />
-        <path
-          d="M45 13a6 6 0 0 1 6 6M45 8a11 11 0 0 1 11 11"
+        <rect width="64" height="64" rx="18" fill={`url(#${gradId})`} />
+        <g
           fill="none"
-          stroke="#6B9071"
-          strokeWidth="2.600"
+          stroke="#FFFFFF"
+          strokeWidth="3.4"
           strokeLinecap="round"
-        />
+          strokeLinejoin="round"
+        >
+          <path d="M19 21h26" />
+          <path d="M27 21v-3.5a2.5 2.5 0 0 1 2.5-2.5h5a2.5 2.5 0 0 1 2.5 2.5V21" />
+          <path d="M22 21l2 24.5a3.5 3.5 0 0 0 3.5 3.5h9a3.5 3.5 0 0 0 3.5-3.5L42 21" />
+          <path d="M29 28v14M35 28v14" />
+        </g>
       </svg>
       {withWordmark ? (
         <span className="leading-tight">
-          <span className="block text-[15px] font-extrabold tracking-tight text-[#0F2A1D]">
-            Smart-TPS
+          <span className="block bg-linear-to-br from-white from-70% to-white/0 bg-clip-text text-[13px] font-medium tracking-[0.2em] text-transparent">
+            SMART-TPS
           </span>
-          <span className="block text-[10px] font-semibold text-[#6B9071]">DLH Kota Malang</span>
+          <span className="mt-0.5 block text-[10px] font-medium text-vui-gray">DLH Kota Malang</span>
         </span>
       ) : null}
     </span>

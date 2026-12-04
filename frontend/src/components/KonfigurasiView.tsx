@@ -19,7 +19,7 @@ const ACTION_LABELS: Record<string, string> = {
 };
 
 const inputCls =
-  'w-full rounded-2xl border border-[#DCE5DC] bg-white px-3.5 py-2.5 text-xs font-medium text-[#0F2A1D] tabular-nums';
+  'w-full rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs font-medium text-white tabular-nums';
 
 export function KonfigurasiView({ nodes, onUpdated }: Props) {
   const [alarmThr, setAlarmThr] = useState(80);
@@ -120,7 +120,7 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
 
   const num = (label: string, v: number, set: (n: number) => void, min: number, max: number) => (
     <label className="block text-xs">
-      <span className="mb-1.5 block font-semibold text-[#0F2A1D]">{label}</span>
+      <span className="mb-1.5 block font-semibold text-white">{label}</span>
       <input
         type="number"
         min={min}
@@ -137,13 +137,13 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <form
           onSubmit={handleSave}
-          className="space-y-4 rounded-[26px] bg-[#F5F7F4] p-5 lg:col-span-7"
+          className="space-y-4 vui-card p-5 lg:col-span-7"
         >
           <div>
-            <h2 className="text-base font-extrabold text-[#0F2A1D]">
+            <h2 className="text-base font-extrabold text-white">
               Pengaturan Batas Peringatan &amp; Sensor Lapangan
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-[#526658]">
+            <p className="mt-1 text-xs leading-relaxed text-vui-gray">
               Ubah batas kepenuhan dan jeda kirim data sensor dari jarak jauh (downlink LoRaWAN).
               Seluruh perubahan tercatat di riwayat aktivitas.
             </p>
@@ -153,15 +153,15 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
             <div
               role="status"
               aria-live="polite"
-              className="flex items-center gap-2 rounded-2xl border border-[#AEC3B0] bg-[#E3EED4] px-4 py-2.5 text-xs font-semibold text-[#0F2A1D]"
+              className="flex items-center gap-2 rounded-2xl border border-vui-blue/40 bg-vui-blue/15 px-4 py-2.5 text-xs font-semibold text-white"
             >
-              <Uicon name="check-circle" variant="sr" className="text-base text-[#375534]" /> {msg}
+              <Uicon name="check-circle" variant="sr" className="text-base text-vui-cyan" /> {msg}
             </div>
           ) : null}
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <label className="block text-xs">
-              <span className="mb-1.5 block font-semibold text-[#0F2A1D]">Perangkat Tujuan</span>
+              <span className="mb-1.5 block font-semibold text-white">Perangkat Tujuan</span>
               <select
                 value={targetTps}
                 onChange={(e) => setTargetTps(e.target.value)}
@@ -182,17 +182,17 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
             {num('Batas baterai lemah (%)', battLow, setBattLow, 5, 50)}
           </div>
 
-          <div className="border-t border-[#DCE5DC] pt-3.5">
+          <div className="border-t border-white/10 pt-3.5">
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-xs font-bold text-[#0F2A1D]">
-                <Uicon name="telegram" variant="brands" className="text-sm text-[#375534]" />
+              <span className="flex items-center gap-2 text-xs font-bold text-white">
+                <Uicon name="telegram" variant="brands" className="text-sm text-vui-cyan" />
                 Hubungkan ke Bot Telegram Asli (Opsional)
               </span>
-              <span className="text-[11px] font-medium text-[#526658]">
+              <span className="text-[11px] font-medium text-vui-gray">
                 Status: {tgConfigured ? 'Terhubung ke BotFather' : 'Simulasi di Aplikasi'}
               </span>
             </div>
-            <p className="mt-0.5 text-[11px] text-[#526658]">
+            <p className="mt-0.5 text-[11px] text-vui-gray">
               Biarkan kosong jika hanya memakai panel notifikasi simulasi di header.
             </p>
             <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -222,9 +222,9 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0F2A1D] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#375534] disabled:opacity-60"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-[12px] bg-vui-blue px-6 py-2.5 text-xs font-bold text-white hover:bg-vui-blue-dark disabled:opacity-60"
           >
-            <Uicon name="paper-plane" className="text-xs text-[#E3EED4]" />
+            <Uicon name="paper-plane" className="text-xs text-white/85" />
             {saving ? 'Menyimpan...' : 'Simpan & Kirim Pengaturan'}
           </button>
         </form>
@@ -232,13 +232,13 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
         <div className="space-y-4 lg:col-span-5">
           <form
             onSubmit={handleCsvImport}
-            className="space-y-3 rounded-[26px] border border-[#E5ECE4] bg-white p-5"
+            className="space-y-3 vui-card p-5"
           >
             <div className="flex items-center gap-2">
-              <Uicon name="upload" className="text-sm text-[#375534]" />
-              <h3 className="text-sm font-bold text-[#0F2A1D]">Impor Data Sensor dari File CSV</h3>
+              <Uicon name="upload" className="text-sm text-vui-cyan" />
+              <h3 className="text-sm font-bold text-white">Impor Data Sensor dari File CSV</h3>
             </div>
-            <p className="text-xs leading-relaxed text-[#526658]">
+            <p className="text-xs leading-relaxed text-vui-gray">
               Unggah CSV berisi kolom <code className="font-mono">tps_id</code>,{' '}
               <code className="font-mono">fill_pct</code> (atau{' '}
               <code className="font-mono">distance_cm</code>), <code className="font-mono">temp_c</code>,
@@ -250,14 +250,14 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
                 type="file"
                 accept=".csv,text/csv"
                 onChange={(e) => setCsvFile(e.target.files?.[0] ?? null)}
-                className="w-full rounded-2xl border border-dashed border-[#AEC3B0] bg-[#F5F7F4] p-3 text-xs"
+                className="w-full rounded-2xl border border-dashed border-vui-blue/40 bg-white/5 p-3 text-xs"
               />
             </label>
             {importResult ? (
               <div
                 role="status"
                 aria-live="polite"
-                className="rounded-2xl border border-[#AEC3B0] bg-[#E3EED4] px-3.5 py-2.5 text-xs text-[#0F2A1D]"
+                className="rounded-2xl border border-vui-blue/40 bg-vui-blue/15 px-3.5 py-2.5 text-xs text-white"
               >
                 {importResult}
               </div>
@@ -266,40 +266,40 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
               <button
                 type="button"
                 onClick={downloadSampleCsv}
-                className="text-xs font-bold text-[#375534] underline"
+                className="text-xs font-bold text-vui-cyan underline"
               >
                 Unduh contoh file CSV
               </button>
               <button
                 type="submit"
                 disabled={!csvFile || importing}
-                className="min-h-[40px] rounded-full bg-[#0F2A1D] px-5 py-2 text-xs font-bold text-white hover:bg-[#375534] disabled:opacity-50"
+                className="min-h-[40px] rounded-[12px] bg-vui-blue px-5 py-2 text-xs font-bold text-white hover:bg-vui-blue-dark disabled:opacity-50"
               >
                 {importing ? 'Memproses...' : 'Impor Data'}
               </button>
             </div>
           </form>
 
-          <div className="overflow-hidden rounded-[26px] border border-[#E5ECE4] bg-white">
-            <div className="flex items-center gap-2 border-b border-[#ECF1EA] bg-[#F5F7F4] px-4 py-3.5">
-              <Uicon name="signal-stream" className="text-sm text-[#375534]" />
-              <h3 className="text-sm font-bold text-[#0F2A1D]">Riwayat Pengiriman ke Sensor</h3>
+          <div className="overflow-hidden vui-card">
+            <div className="flex items-center gap-2 border-b border-white/10 bg-white/5 px-4 py-3.5">
+              <Uicon name="signal-stream" className="text-sm text-vui-cyan" />
+              <h3 className="text-sm font-bold text-white">Riwayat Pengiriman ke Sensor</h3>
             </div>
-            <div className="max-h-64 divide-y divide-[#F0F4EE] overflow-y-auto">
+            <div className="max-h-64 divide-y divide-white/5 overflow-y-auto">
               {downlinks.length === 0 ? (
-                <div className="p-4 text-xs text-[#526658]">
+                <div className="p-4 text-xs text-vui-gray">
                   Belum ada perintah pengaturan yang dikirim ke sensor.
                 </div>
               ) : (
                 downlinks.map((d) => (
                   <div key={d.id} className="px-4 py-3 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-[#0F2A1D]">Tujuan: {d.target_tps_id}</span>
-                      <span className="text-[11px] text-[#6B9071] tabular-nums">
+                      <span className="font-bold text-white">Tujuan: {d.target_tps_id}</span>
+                      <span className="text-[11px] text-vui-gray tabular-nums">
                         {formatTimeWib(d.sent_at)}
                       </span>
                     </div>
-                    <div className="mt-0.5 text-[11px] text-[#526658]">
+                    <div className="mt-0.5 text-[11px] text-vui-gray">
                       Batas {d.alarm_threshold_pct}% · Jeda {d.interval_min} menit · {d.status}
                     </div>
                   </div>
@@ -310,14 +310,14 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-[26px] border border-[#E5ECE4] bg-white">
-        <div className="flex items-center gap-3 border-b border-[#ECF1EA] bg-[#F5F7F4] px-5 py-4">
-          <Uicon name="shield-check" variant="sr" className="text-base text-[#375534]" />
+      <div className="overflow-hidden vui-card">
+        <div className="flex items-center gap-3 border-b border-white/10 bg-white/5 px-5 py-4">
+          <Uicon name="shield-check" variant="sr" className="text-base text-vui-cyan" />
           <div>
-            <h3 className="text-sm font-bold text-[#0F2A1D]">
+            <h3 className="text-sm font-bold text-white">
               Riwayat Aktivitas &amp; Keamanan Sistem (Audit Log)
             </h3>
-            <p className="text-xs text-[#526658]">
+            <p className="text-xs text-vui-gray">
               Mencatat konfirmasi pengangkutan, verifikasi laporan, perubahan batas sensor, dan
               ekspor Satu Data.
             </p>
@@ -325,7 +325,7 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#ECF1EA] bg-[#F5F7F4] text-[#526658]">
+            <thead className="border-b border-white/10 bg-white/5 text-vui-gray">
               <tr>
                 <th className="px-5 py-2.5 font-semibold">Waktu</th>
                 <th className="px-3 py-2.5 font-semibold">Pelaku</th>
@@ -333,19 +333,19 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
                 <th className="px-3 py-2.5 font-semibold">Keterangan</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F0F4EE]">
+            <tbody className="divide-y divide-white/5">
               {auditLogs.map((log) => (
-                <tr key={log.id} className="hover:bg-[#F5F7F4]">
-                  <td className="px-5 py-2.5 whitespace-nowrap text-[#6B9071] tabular-nums">
+                <tr key={log.id} className="hover:bg-white/5">
+                  <td className="px-5 py-2.5 whitespace-nowrap text-vui-gray tabular-nums">
                     {formatTimeWib(log.created_at)}
                   </td>
-                  <td className="px-3 py-2.5 font-semibold text-[#0F2A1D]">{log.actor}</td>
+                  <td className="px-3 py-2.5 font-semibold text-white">{log.actor}</td>
                   <td className="px-3 py-2.5">
-                    <span className="rounded-full bg-[#E3EED4] px-2.5 py-0.5 text-[11px] font-semibold text-[#375534]">
+                    <span className="rounded-full bg-vui-blue/15 px-2.5 py-0.5 text-[11px] font-semibold text-vui-cyan">
                       {ACTION_LABELS[log.action] ?? log.action}
                     </span>
                   </td>
-                  <td className="px-3 py-2.5 text-[#526658]">{log.detail}</td>
+                  <td className="px-3 py-2.5 text-vui-gray">{log.detail}</td>
                 </tr>
               ))}
             </tbody>

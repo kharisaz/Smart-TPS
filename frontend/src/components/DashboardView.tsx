@@ -59,12 +59,12 @@ function createTpsMarkerIcon(
     node.status === 'critical'
       ? `<span class="tps-pulse-ring" style="position:absolute;inset:-6px;border-radius:9999px;background:${meta.hex};"></span>`
       : '';
-  const ringBorder = isSelected ? '3px solid #0F2A1D' : '2.5px solid #FFFFFF';
+  const ringBorder = isSelected ? '3px solid #2CD9FF' : '2.5px solid #FFFFFF';
   const size = isSelected ? 30 : 24;
   const dotSize = isSelected ? 11 : 9;
 
   const calloutHtml = calloutText
-    ? `<div style="position:absolute;top:50%;right:calc(100% + 10px);transform:translateY(-50%);white-space:nowrap;padding:5px 11px;border-radius:13px;background:rgba(255,255,255,0.84);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.9);box-shadow:0 8px 20px rgba(15,42,29,0.18);font-size:11px;font-weight:700;color:#0F2A1D;pointer-events:none;">
+    ? `<div style="position:absolute;top:50%;right:calc(100% + 10px);transform:translateY(-50%);white-space:nowrap;padding:5px 11px;border-radius:13px;background:rgba(15,21,53,0.88);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.14);box-shadow:0 8px 20px rgba(0,0,0,0.4);font-size:11px;font-weight:700;color:#FFFFFF;pointer-events:none;">
         ${calloutText}
       </div>`
     : '';
@@ -77,7 +77,7 @@ function createTpsMarkerIcon(
     html: `
       <div style="position:relative;width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;">
         ${pulse}
-        <span style="position:absolute;inset:0;border-radius:9999px;background:${meta.halo};border:${ringBorder};box-shadow:0 4px 12px rgba(15,42,29,0.28);"></span>
+        <span style="position:absolute;inset:0;border-radius:9999px;background:${meta.halo};border:${ringBorder};box-shadow:0 4px 12px rgba(0,0,0,0.45);"></span>
         <span style="position:relative;width:${dotSize}px;height:${dotSize}px;border-radius:9999px;background:${meta.hex};"></span>
         ${calloutHtml}
       </div>
@@ -92,7 +92,7 @@ function createDepotIcon(): L.DivIcon {
     iconAnchor: [16, 16],
     popupAnchor: [0, -16],
     html: `
-      <div style="width:32px;height:32px;border-radius:11px;background:#0F2A1D;border:2.5px solid #E3EED4;box-shadow:0 6px 16px rgba(15,42,29,0.35);display:flex;align-items:center;justify-content:center;color:#E3EED4;font-size:10px;font-weight:800;">
+      <div style="width:32px;height:32px;border-radius:11px;background:linear-gradient(135deg,#0075FF 0%,#2CD9FF 140%);border:2.5px solid #FFFFFF;box-shadow:0 6px 16px rgba(0,117,255,0.45);display:flex;align-items:center;justify-content:center;color:#FFFFFF;font-size:10px;font-weight:800;">
         TPA
       </div>
     `,
@@ -106,8 +106,8 @@ function createReportIcon(): L.DivIcon {
     iconAnchor: [11, 11],
     popupAnchor: [0, -11],
     html: `
-      <div style="width:22px;height:22px;border-radius:9999px;background:rgba(59,130,246,0.32);border:2px solid #FFFFFF;box-shadow:0 4px 10px rgba(29,78,216,0.3);display:flex;align-items:center;justify-content:center;">
-        <span style="width:8px;height:8px;border-radius:9999px;background:#2563EB;"></span>
+      <div style="width:22px;height:22px;border-radius:9999px;background:rgba(44,217,255,0.3);border:2px solid #FFFFFF;box-shadow:0 4px 10px rgba(44,217,255,0.35);display:flex;align-items:center;justify-content:center;">
+        <span style="width:8px;height:8px;border-radius:9999px;background:#2CD9FF;"></span>
       </div>
     `,
   });
@@ -134,10 +134,10 @@ function MapCustomControls({
         onClick={onToggleReports}
         title={`Layer Laporan Warga (${reportsCount} aktif)`}
         aria-label="Tampilkan atau sembunyikan titik laporan warga"
-        className={`flex h-10 w-10 items-center justify-center rounded-full shadow-lg transition-colors ${
+        className={`flex h-10 w-10 items-center justify-center rounded-full border border-white/10 shadow-lg backdrop-blur-md transition-colors ${
           showReports
-            ? 'bg-[#0F2A1D] text-[#E3EED4]'
-            : 'bg-white/95 text-[#0F2A1D] hover:bg-[#E3EED4]'
+            ? 'bg-vui-blue text-white'
+            : 'bg-vui-navy/90 text-white hover:bg-vui-chip'
         }`}
       >
         <Uicon name="comment-exclamation" className="text-sm" />
@@ -148,17 +148,17 @@ function MapCustomControls({
         onClick={() => map.setView(center, 13, { animate: true })}
         title="Pusatkan peta ke Kec. Kedungkandang"
         aria-label="Pusatkan peta"
-        className="flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-[#0F2A1D] shadow-lg transition-colors hover:bg-[#E3EED4]"
+        className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-vui-navy/90 text-white shadow-lg backdrop-blur-md transition-colors hover:bg-vui-chip"
       >
-        <Uicon name="navigation" className="text-sm text-[#375534]" />
+        <Uicon name="navigation" className="text-sm text-vui-cyan" />
       </button>
 
-      <div className="flex flex-col overflow-hidden rounded-full bg-white/95 shadow-lg">
+      <div className="flex flex-col overflow-hidden rounded-full border border-white/10 bg-vui-navy/90 shadow-lg backdrop-blur-md">
         <button
           type="button"
           onClick={() => map.zoomIn()}
           aria-label="Perbesar peta"
-          className="flex h-10 w-10 items-center justify-center border-b border-[#ECF1EA] text-sm font-bold text-[#0F2A1D] hover:bg-[#F5F7F4]"
+          className="flex h-10 w-10 items-center justify-center border-b border-white/10 text-sm font-bold text-white hover:bg-white/5"
         >
           <Uicon name="plus-small" className="text-base" />
         </button>
@@ -166,7 +166,7 @@ function MapCustomControls({
           type="button"
           onClick={() => map.zoomOut()}
           aria-label="Perkecil peta"
-          className="flex h-10 w-10 items-center justify-center text-lg font-medium text-[#0F2A1D] hover:bg-[#F5F7F4]"
+          className="flex h-10 w-10 items-center justify-center text-lg font-medium text-white hover:bg-white/5"
         >
           −
         </button>
@@ -281,9 +281,9 @@ export function DashboardView({
     const warn = counts.warning;
     const action = counts.critical + counts.offline + counts.anomaly;
     return [
-      { name: 'Aman (<60%)', value: Math.max(safe, 0), color: '#375534' },
-      { name: 'Waspada', value: Math.max(warn, 0), color: '#6B9071' },
-      { name: 'Perlu Tindakan', value: Math.max(action, 0), color: '#AEC3B0' },
+      { name: 'Aman (<60%)', value: Math.max(safe, 0), color: '#01B574' },
+      { name: 'Waspada', value: Math.max(warn, 0), color: '#F6AD55' },
+      { name: 'Perlu Tindakan', value: Math.max(action, 0), color: '#F5365C' },
     ];
   }, [counts]);
 
@@ -322,16 +322,16 @@ export function DashboardView({
     <div className="space-y-6">
       {/* LoRaWAN Gateway Outage Alert Banner */}
       {overview?.summary.gateway_down ? (
-        <div className="flex flex-wrap items-start justify-between gap-3 rounded-[22px] border border-[#FCA5A5] bg-[#FEF2F2] px-5 py-4 text-sm text-[#991B1B]">
+        <div className="flex flex-wrap items-start justify-between gap-3 rounded-[22px] border border-vui-red/40 bg-vui-red/10 px-5 py-4 text-sm text-[#FF8E8E]">
           <div className="flex items-start gap-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#FEE2E2] text-[#DC2626]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-vui-red/15 text-[#FF6B6B]">
               <Uicon name="shield-exclamation" className="text-lg" />
             </div>
             <div>
               <div className="font-bold">
                 Dugaan Gangguan Jaringan Utama (Gateway LoRaWAN)
               </div>
-              <p className="mt-0.5 text-xs leading-relaxed text-[#7F1D1D]">
+              <p className="mt-0.5 text-xs leading-relaxed text-[#FFB4B4]">
                 Sebanyak {counts.offline} dari {overview.summary.total_tps} sensor terputus
                 bersamaan. Sistem membedakan kondisi ini dari kerusakan satu sensor. Mohon aktifkan
                 patroli pengangkutan manual cadangan sampai koneksi gateway pulih.
@@ -351,12 +351,12 @@ export function DashboardView({
         >
           {/* Top Progress Pill + Dark CTA Button */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="bg-hatched-track flex min-h-[48px] flex-1 items-center justify-between rounded-full border border-[#E2EBE0] p-1">
+            <div className="bg-hatched-track flex min-h-[48px] flex-1 items-center justify-between rounded-full border border-white/10 p-1">
               <button
                 type="button"
                 onClick={() => setStatusFilter(statusFilter === 'safe' ? 'all' : 'safe')}
                 style={{ width: `${Math.min(72, Math.max(44, safeRatioPct))}%` }}
-                className="flex h-10 items-center justify-between rounded-full bg-gradient-to-r from-[#375534] to-[#6B9071] px-4 text-xs font-semibold text-white shadow-xs transition-transform hover:brightness-105"
+                className="flex h-10 items-center justify-between rounded-full bg-gradient-to-r from-vui-blue to-vui-cyan px-4 text-xs font-semibold text-white shadow-[0_4px_12px_rgba(0,117,255,0.4)] transition-transform hover:brightness-105"
               >
                 <span className="truncate">TPS Aman Terkendali</span>
                 <span className="ml-2 font-bold tabular-nums">{counts.safe}</span>
@@ -364,10 +364,10 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={() => setStatusFilter(statusFilter === 'critical' ? 'all' : 'critical')}
-                className="flex flex-1 items-center justify-between px-4 text-xs font-semibold text-[#0F2A1D] hover:text-[#375534]"
+                className="flex flex-1 items-center justify-between px-4 text-xs font-semibold text-white hover:text-vui-cyan"
               >
-                <span className="truncate text-[#526658]">Perlu Perhatian</span>
-                <span className="ml-2 font-extrabold text-[#0F2A1D] tabular-nums">
+                <span className="truncate text-vui-gray">Perlu Perhatian</span>
+                <span className="ml-2 font-extrabold text-white tabular-nums">
                   {attentionCount}
                 </span>
               </button>
@@ -376,9 +376,9 @@ export function DashboardView({
             <button
               type="button"
               onClick={onJumpToVrp}
-              className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2.5 rounded-full bg-[#0F2A1D] px-5 py-2.5 text-xs font-bold text-white shadow-[0_10px_24px_rgba(15,42,29,0.2)] transition-all hover:bg-[#375534]"
+              className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2.5 rounded-[12px] bg-vui-blue px-5 py-2.5 text-xs font-bold text-white shadow-[0_4px_14px_rgba(0,117,255,0.4)] transition-all hover:bg-vui-blue-dark"
             >
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[#0F2A1D]">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-vui-blue">
                 <Uicon name="plus-small" className="text-sm font-bold" />
               </span>
               Susun Rute Truk
@@ -394,23 +394,23 @@ export function DashboardView({
                 onClick={() => setStatusFilter(statusFilter === 'critical' ? 'all' : 'critical')}
                 className={`flex flex-col justify-between rounded-[22px] p-4 text-left transition-colors ${
                   statusFilter === 'critical'
-                    ? 'bg-[#FEE2E2]/80 ring-2 ring-[#EF4444]'
-                    : 'bg-[#F5F7F4] hover:bg-[#ECF2EA]'
+                    ? 'bg-vui-red/15 ring-2 ring-vui-red'
+                    : 'vui-card hover:border-white/20'
                 }`}
               >
-                <div className="flex w-full items-center justify-between text-xs font-medium text-[#6B9071]">
+                <div className="flex w-full items-center justify-between text-xs font-medium text-vui-gray">
                   <span>TPS Penuh</span>
-                  <Uicon name="menu-dots" className="text-xs text-[#0F2A1D]" />
+                  <Uicon name="menu-dots" className="text-xs text-vui-gray" />
                 </div>
                 <div className="mt-4 flex items-baseline gap-1.5">
                   <span
                     className={`text-[28px] leading-none font-extrabold tabular-nums ${
-                      counts.critical > 0 ? 'text-[#B91C1C]' : 'text-[#0F2A1D]'
+                      counts.critical > 0 ? 'text-[#FF6B6B]' : 'text-white'
                     }`}
                   >
                     {counts.critical}
                   </span>
-                  <span className="text-xs font-medium text-[#6B9071]">
+                  <span className="text-xs font-medium text-vui-gray">
                     Titik ≥{overview?.config.alarm_threshold_pct ?? 80}%
                   </span>
                 </div>
@@ -421,36 +421,36 @@ export function DashboardView({
                 onClick={() => setStatusFilter(statusFilter === 'warning' ? 'all' : 'warning')}
                 className={`flex flex-col justify-between rounded-[22px] p-4 text-left transition-colors ${
                   statusFilter === 'warning'
-                    ? 'bg-[#FEF3C7] ring-2 ring-[#EAB308]'
-                    : 'bg-[#F5F7F4] hover:bg-[#ECF2EA]'
+                    ? 'bg-vui-orange/15 ring-2 ring-vui-orange'
+                    : 'vui-card hover:border-white/20'
                 }`}
               >
-                <div className="flex w-full items-center justify-between text-xs font-medium text-[#6B9071]">
+                <div className="flex w-full items-center justify-between text-xs font-medium text-vui-gray">
                   <span>Hampir Penuh</span>
-                  <Uicon name="menu-dots" className="text-xs text-[#0F2A1D]" />
+                  <Uicon name="menu-dots" className="text-xs text-vui-gray" />
                 </div>
                 <div className="mt-4 flex items-baseline gap-1.5">
-                  <span className="text-[28px] leading-none font-extrabold text-[#0F2A1D] tabular-nums">
+                  <span className="text-[28px] leading-none font-extrabold text-white tabular-nums">
                     {counts.warning}
                   </span>
-                  <span className="text-xs font-medium text-[#6B9071]">Waspada</span>
+                  <span className="text-xs font-medium text-vui-gray">Waspada</span>
                 </div>
               </button>
 
               <button
                 type="button"
                 onClick={() => setStatusFilter('all')}
-                className="flex flex-col justify-between rounded-[22px] bg-[#F5F7F4] p-4 text-left transition-colors hover:bg-[#ECF2EA]"
+                className="vui-card flex flex-col justify-between p-4 text-left transition-colors hover:border-white/20"
               >
-                <div className="flex w-full items-center justify-between text-xs font-medium text-[#6B9071]">
+                <div className="flex w-full items-center justify-between text-xs font-medium text-vui-gray">
                   <span>Volume Terisi</span>
-                  <Uicon name="menu-dots" className="text-xs text-[#0F2A1D]" />
+                  <Uicon name="menu-dots" className="text-xs text-vui-gray" />
                 </div>
                 <div className="mt-4 flex items-baseline gap-1.5">
-                  <span className="text-[26px] leading-none font-extrabold text-[#0F2A1D] tabular-nums">
+                  <span className="text-[26px] leading-none font-extrabold text-white tabular-nums">
                     {overview?.summary.estimated_volume_m3 ?? 0}
                   </span>
-                  <span className="text-xs font-medium text-[#6B9071]">m³ Sampah</span>
+                  <span className="text-xs font-medium text-vui-gray">m³ Sampah</span>
                 </div>
               </button>
 
@@ -459,60 +459,60 @@ export function DashboardView({
                 onClick={() => setStatusFilter(statusFilter === 'offline' ? 'all' : 'offline')}
                 className={`flex flex-col justify-between rounded-[22px] p-4 text-left transition-colors ${
                   statusFilter === 'offline'
-                    ? 'bg-[#E3EED4] ring-2 ring-[#375534]'
-                    : 'bg-[#F5F7F4] hover:bg-[#ECF2EA]'
+                    ? 'bg-vui-blue/15 ring-2 ring-vui-blue'
+                    : 'vui-card hover:border-white/20'
                 }`}
               >
-                <div className="flex w-full items-center justify-between text-xs font-medium text-[#6B9071]">
+                <div className="flex w-full items-center justify-between text-xs font-medium text-vui-gray">
                   <span>Sensor Aktif</span>
-                  <Uicon name="menu-dots" className="text-xs text-[#0F2A1D]" />
+                  <Uicon name="menu-dots" className="text-xs text-vui-gray" />
                 </div>
                 <div className="mt-4 flex items-baseline gap-1.5">
-                  <span className="text-[28px] leading-none font-extrabold text-[#0F2A1D] tabular-nums">
+                  <span className="text-[28px] leading-none font-extrabold text-white tabular-nums">
                     {activeSensorCount}
                   </span>
-                  <span className="text-xs font-medium text-[#6B9071]">/ {totalTps} Unit</span>
+                  <span className="text-xs font-medium text-vui-gray">/ {totalTps} Unit</span>
                 </div>
               </button>
             </div>
 
             {/* IoT Microclimate & Threshold Spectrum Card (Matches "Weather 30°" Card) */}
-            <div className="flex flex-col justify-between rounded-[24px] bg-[#F5F7F4] p-5 md:col-span-7">
+            <div className="vui-card flex flex-col justify-between p-5 md:col-span-7">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-sm font-bold text-[#0F2A1D]">Telemetri &amp; Iklim Bak</h2>
-                  <p className="mt-0.5 text-[11px] text-[#6B9071]">
+                  <h2 className="text-sm font-bold text-white">Telemetri &amp; Iklim Bak</h2>
+                  <p className="mt-0.5 text-[11px] text-vui-gray">
                     Rata-rata kepenuhan &amp; kondisi sensor surya
                   </p>
                 </div>
 
-                <div className="space-y-1.5 text-xs font-semibold text-[#0F2A1D]">
+                <div className="space-y-1.5 text-xs font-semibold text-white">
                   <div className="flex items-center gap-2">
-                    <Uicon name="clouds-sun" className="text-sm text-[#6B9071]" />
+                    <Uicon name="clouds-sun" className="vui-icon-chip h-6 w-6 rounded-[8px] text-[11px]" />
                     <span className="tabular-nums">{avgTemp}°C Suhu Bak</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Uicon name="wind" className="text-sm text-[#6B9071]" />
+                    <Uicon name="wind" className="vui-icon-chip h-6 w-6 rounded-[8px] text-[11px]" />
                     <span>{overview?.summary.gateway_down ? 'LoRa Gangguan' : 'LoRaWAN Stabil'}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Uicon name="battery-bolt" className="text-sm text-[#375534]" />
+                    <Uicon name="battery-bolt" className="vui-icon-chip h-6 w-6 rounded-[8px] text-[11px]" />
                     <span className="tabular-nums">{avgBattery}% Surya</span>
                   </div>
                 </div>
               </div>
 
               <div className="my-2 text-center">
-                <div className="text-3xl font-extrabold tracking-tight text-[#0F2A1D] tabular-nums">
+                <div className="text-3xl font-extrabold tracking-tight text-white tabular-nums">
                   {overview?.summary.avg_fill_pct ?? 0}%
                 </div>
-                <div className="text-[11px] font-medium text-[#6B9071]">
+                <div className="text-[11px] font-medium text-vui-gray">
                   Rata-rata keterisian 20 TPS Pilot
                 </div>
               </div>
 
               <div>
-                <div className="mb-1.5 flex items-center justify-between px-1 text-[11px] font-semibold text-[#526658] tabular-nums">
+                <div className="mb-1.5 flex items-center justify-between px-1 text-[11px] font-semibold text-vui-gray tabular-nums">
                   <span>0%</span>
                   <span>40%</span>
                   <span>60%</span>
@@ -537,11 +537,11 @@ export function DashboardView({
           {/* Row 2: Signature Sage Gradient Bar Card ("Soil Health") + Donut Ring Card ("Farm Performance") */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
             {/* Left: Botanical Sage Gradient Priority Capacity Card */}
-            <div className="bg-soil-card flex flex-col justify-between rounded-[26px] p-5 text-white shadow-[0_14px_30px_rgba(55,85,52,0.18)] md:col-span-6">
+            <div className="vui-promo flex flex-col justify-between rounded-[20px] p-5 text-white shadow-[0_14px_30px_rgba(0,117,255,0.25)] md:col-span-6">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-bold text-white">Kapasitas TPS Prioritas</h3>
-                  <p className="text-[11px] text-[#E3EED4]/85">
+                  <p className="text-[11px] text-white/80">
                     Klik baris untuk inspeksi grafik 48 jam
                   </p>
                 </div>
@@ -567,12 +567,12 @@ export function DashboardView({
                           }}
                           className="relative h-full transition-all duration-300"
                         >
-                          <span className="absolute top-0 right-0 h-full w-[2.5px] bg-[#0F2A1D]" />
+                          <span className="absolute top-0 right-0 h-full w-[2.5px] bg-vui-navy" />
                         </div>
                       </div>
                       <div className="ruler-ticks mt-1 h-1.5 w-full opacity-80" />
                       <div className="mt-1 flex items-center justify-between text-xs">
-                        <span className="truncate font-semibold text-[#E3EED4]">
+                        <span className="truncate font-semibold text-white/85">
                           {item.name}
                         </span>
                         <span className="ml-2 shrink-0 font-mono text-[11px] font-bold text-white tabular-nums">
@@ -586,13 +586,13 @@ export function DashboardView({
             </div>
 
             {/* Right: Donut Service Readiness Card */}
-            <div className="flex flex-col justify-between rounded-[26px] bg-[#F5F7F4] p-5 md:col-span-6">
+            <div className="vui-card flex flex-col justify-between p-5 md:col-span-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-bold text-[#0F2A1D]">Kinerja Layanan TPS</h3>
-                  <p className="text-[11px] text-[#6B9071]">Proporsi kesiapan daya tampung</p>
+                  <h3 className="text-sm font-bold text-white">Kinerja Layanan TPS</h3>
+                  <p className="text-[11px] text-vui-gray">Proporsi kesiapan daya tampung</p>
                 </div>
-                <Uicon name="menu-dots" className="text-sm text-[#0F2A1D]" />
+                <Uicon name="menu-dots" className="text-sm text-vui-gray" />
               </div>
 
               <div className="relative mx-auto my-2 h-[185px] w-full max-w-[240px]">
@@ -621,20 +621,20 @@ export function DashboardView({
 
                 {/* Center Score Label */}
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-[10px] font-semibold text-[#6B9071]">Skor Layanan</span>
-                  <span className="text-2xl font-extrabold text-[#0F2A1D] tabular-nums">
+                  <span className="text-[10px] font-semibold text-vui-gray">Skor Layanan</span>
+                  <span className="text-2xl font-extrabold text-white tabular-nums">
                     {serviceScorePct}%
                   </span>
                 </div>
 
                 {/* Floating Callout Badges Around Ring */}
-                <span className="pointer-events-none absolute top-3 left-1 rounded-xl bg-white px-2 py-1 text-[11px] font-bold text-[#375534] shadow-xs tabular-nums">
+                <span className="pointer-events-none absolute top-3 left-1 rounded-xl border border-white/10 bg-vui-navy px-2 py-1 text-[11px] font-bold text-vui-green shadow-xs tabular-nums">
                   {safeRatioPct}%
                 </span>
-                <span className="pointer-events-none absolute top-4 right-1 rounded-xl bg-white px-2 py-1 text-[11px] font-bold text-[#0F2A1D] shadow-xs tabular-nums">
+                <span className="pointer-events-none absolute top-4 right-1 rounded-xl border border-white/10 bg-vui-navy px-2 py-1 text-[11px] font-bold text-vui-orange shadow-xs tabular-nums">
                   {Math.round((counts.warning / Math.max(1, totalTps)) * 100)}%
                 </span>
-                <span className="pointer-events-none absolute right-2 bottom-3 rounded-xl bg-white px-2 py-1 text-[11px] font-bold text-[#526658] shadow-xs tabular-nums">
+                <span className="pointer-events-none absolute right-2 bottom-3 rounded-xl border border-white/10 bg-vui-navy px-2 py-1 text-[11px] font-bold text-[#FF6B6B] shadow-xs tabular-nums">
                   {Math.round(
                     ((counts.critical + counts.offline + counts.anomaly) / Math.max(1, totalTps)) *
                       100
@@ -643,15 +643,15 @@ export function DashboardView({
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] font-semibold text-[#526658]">
+              <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] font-semibold text-vui-gray">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#375534]" /> Aman ({counts.safe})
+                  <span className="h-2.5 w-2.5 rounded-full bg-vui-green" /> Aman ({counts.safe})
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#6B9071]" /> Waspada ({counts.warning})
+                  <span className="h-2.5 w-2.5 rounded-full bg-vui-orange" /> Waspada ({counts.warning})
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#AEC3B0]" /> Tindakan (
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#F5365C]" /> Tindakan (
                   {counts.critical + counts.offline + counts.anomaly})
                 </span>
               </div>
@@ -659,28 +659,28 @@ export function DashboardView({
           </div>
 
           {/* Row 3: 3 Visual Status Action Cards (Matches Bottom Visual Cards in Reference) */}
-          <div className="grid grid-cols-1 gap-3 rounded-[26px] bg-[#F5F7F4] p-3.5 sm:grid-cols-3">
+          <div className="vui-card grid grid-cols-1 gap-3 p-3.5 sm:grid-cols-3">
             {/* Card 1: Active Alarms */}
             <button
               type="button"
               onClick={() => {
                 if (topPriorityNodes[0]) setSelectedId(topPriorityNodes[0].id);
               }}
-              className="group relative flex h-32 flex-col justify-between overflow-hidden rounded-[20px] bg-gradient-to-br from-[#1D3D2B] via-[#375534] to-[#0F2A1D] p-3.5 text-left text-white shadow-xs transition-transform duration-200 hover:-translate-y-0.5"
+              className="group relative flex h-32 flex-col justify-between overflow-hidden rounded-[20px] bg-gradient-to-br from-vui-blue via-[#0A3A8F] to-vui-navy p-3.5 text-left text-white shadow-xs transition-transform duration-200 hover:-translate-y-0.5"
             >
               <Uicon
                 name="recycle"
                 className="pointer-events-none absolute -right-3 -bottom-3 text-7xl text-white/10 transition-transform duration-300 group-hover:scale-110"
               />
-              <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#E3EED4] px-2.5 py-1 text-[11px] font-bold text-[#0F2A1D]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#375534]" />
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm">
+                <span className="h-1.5 w-1.5 rounded-full bg-vui-cyan" />
                 {overview?.summary.active_alarm_count ?? 0} Alarm Aktif
               </span>
               <div className="relative z-10">
                 <div className="text-xs font-bold leading-snug text-white">
                   Pemantauan Sensor Ultrasonik
                 </div>
-                <div className="mt-0.5 text-[11px] text-[#E3EED4]/80">
+                <div className="mt-0.5 text-[11px] text-white/75">
                   Klik cek TPS tertinggi
                 </div>
               </div>
@@ -690,14 +690,14 @@ export function DashboardView({
             <button
               type="button"
               onClick={onJumpToWarga}
-              className="group relative flex h-32 flex-col justify-between overflow-hidden rounded-[20px] bg-gradient-to-br from-[#5B4621] via-[#7A5E2B] to-[#2B2415] p-3.5 text-left text-white shadow-xs transition-transform duration-200 hover:-translate-y-0.5"
+              className="group relative flex h-32 flex-col justify-between overflow-hidden rounded-[20px] bg-gradient-to-br from-[#4318FF] via-[#2A1C8F] to-vui-navy p-3.5 text-left text-white shadow-xs transition-transform duration-200 hover:-translate-y-0.5"
             >
               <Uicon
                 name="comment-exclamation"
                 className="pointer-events-none absolute -right-2 -bottom-2 text-7xl text-white/10 transition-transform duration-300 group-hover:scale-110"
               />
-              <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#FEF3C7] px-2.5 py-1 text-[11px] font-bold text-[#78350F]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" />
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm">
+                <span className="h-1.5 w-1.5 rounded-full bg-vui-orange" />
                 {overview?.summary.pending_reports_count ?? 0} Laporan Baru
               </span>
               <div className="relative z-10">
@@ -714,21 +714,21 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => tableSectionRef.current?.scrollIntoView({ behavior: 'smooth' })}
-              className="group relative flex h-32 flex-col justify-between overflow-hidden rounded-[20px] bg-gradient-to-br from-[#0F2A1D] via-[#274635] to-[#6B9071] p-3.5 text-left text-white shadow-xs transition-transform duration-200 hover:-translate-y-0.5"
+              className="group relative flex h-32 flex-col justify-between overflow-hidden rounded-[20px] bg-gradient-to-br from-[#0F4C75] via-[#1A1F6B] to-vui-navy p-3.5 text-left text-white shadow-xs transition-transform duration-200 hover:-translate-y-0.5"
             >
               <Uicon
                 name="truck-side"
                 className="pointer-events-none absolute -right-2 -bottom-2 text-7xl text-white/12 transition-transform duration-300 group-hover:scale-110"
               />
-              <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-[#0F2A1D]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#0F2A1D]" />
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm">
+                <span className="h-1.5 w-1.5 rounded-full bg-vui-cyan" />
                 {filteredNodes.length} Titik TPS
               </span>
               <div className="relative z-10">
                 <div className="text-xs font-bold leading-snug text-white">
                   Tabel Pilot Kedungkandang
                 </div>
-                <div className="mt-0.5 text-[11px] text-[#E3EED4]/85">
+                <div className="mt-0.5 text-[11px] text-white/80">
                   Lihat rincian semua sensor
                 </div>
               </div>
@@ -738,7 +738,7 @@ export function DashboardView({
 
         {/* RIGHT TALL ROUNDED GIS MAP COLUMN (Matches Reference Right Map Panel) */}
         <div
-          className={`relative flex min-h-[540px] flex-col overflow-hidden rounded-[28px] border border-[#DCE5DC] bg-[#E3EED4]/40 shadow-sm xl:min-h-[670px] ${
+          className={`vui-card relative flex min-h-[540px] flex-col overflow-hidden xl:min-h-[670px] ${
             expandedMap ? 'xl:col-span-7' : 'xl:col-span-5'
           }`}
         >
@@ -752,18 +752,18 @@ export function DashboardView({
                 id="basemap-select"
                 value={basemap}
                 onChange={(e) => setBasemap(e.target.value as BasemapMode)}
-                className="appearance-none rounded-full bg-white/95 py-2 pr-8 pl-4 text-xs font-bold text-[#0F2A1D] shadow-md backdrop-blur-md"
+                className="appearance-none rounded-full! border-white/15! bg-vui-navy/90! py-2 pr-8 pl-4 text-xs font-bold text-white shadow-md backdrop-blur-md"
               >
                 <option value="satellite">Satelit</option>
                 <option value="osm">Peta Jalan</option>
               </select>
               <Uicon
                 name="angle-down"
-                className="pointer-events-none absolute right-3 text-[11px] text-[#0F2A1D]"
+                className="pointer-events-none absolute right-3 text-[11px] text-white"
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-1 rounded-full bg-white/90 p-1 shadow-md backdrop-blur-md">
+            <div className="flex flex-wrap items-center gap-1 rounded-full border border-white/10 bg-vui-navy/85 p-1 shadow-md backdrop-blur-md">
               {(
                 [
                   ['all', 'Semua'],
@@ -778,8 +778,8 @@ export function DashboardView({
                   onClick={() => setStatusFilter(key)}
                   className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${
                     statusFilter === key
-                      ? 'bg-[#0F2A1D] text-white'
-                      : 'text-[#375534] hover:bg-[#E3EED4]'
+                      ? 'bg-vui-blue text-white'
+                      : 'text-vui-gray hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   {label}
@@ -794,7 +794,7 @@ export function DashboardView({
             onClick={() => setExpandedMap((v) => !v)}
             title={expandedMap ? 'Kembalikan ukuran peta' : 'Perlebar panel peta'}
             aria-label={expandedMap ? 'Perkecil panel peta' : 'Perlebar panel peta'}
-            className="pointer-events-auto absolute top-4 right-4 z-[450] flex h-10 w-10 items-center justify-center rounded-2xl bg-white/95 text-[#0F2A1D] shadow-md backdrop-blur-md transition-colors hover:bg-[#E3EED4]"
+            className="pointer-events-auto absolute top-4 right-4 z-[450] flex h-10 w-10 items-center justify-center rounded-[12px] border border-white/10 bg-vui-navy/90 text-white shadow-md backdrop-blur-md transition-colors hover:bg-vui-chip"
           >
             <Uicon name={expandedMap ? 'compress' : 'expand'} className="text-sm" />
           </button>
@@ -810,6 +810,7 @@ export function DashboardView({
             >
               <TileLayer
                 key={basemap}
+                className={basemap === 'osm' ? 'vui-dark-tiles' : undefined}
                 attribution={BASEMAPS[basemap].attribution}
                 url={BASEMAPS[basemap].url}
               />
@@ -829,9 +830,9 @@ export function DashboardView({
                 >
                   <Popup>
                     <div className="text-xs leading-relaxed">
-                      <div className="font-bold text-[#0F2A1D]">{overview.depot.name}</div>
-                      <div className="text-[#526658]">Kel. {overview.depot.kelurahan}</div>
-                      <div className="mt-1 text-[11px] text-[#375534]">
+                      <div className="font-bold text-white">{overview.depot.name}</div>
+                      <div className="text-vui-gray">Kel. {overview.depot.kelurahan}</div>
+                      <div className="mt-1 text-[11px] text-vui-cyan">
                         Tujuan akhir pengangkutan sampah Kota Malang
                       </div>
                     </div>
@@ -849,14 +850,14 @@ export function DashboardView({
                     >
                       <Popup>
                         <div className="min-w-[190px] text-xs leading-relaxed">
-                          <div className="font-bold text-[#1D4ED8]">
+                          <div className="font-bold text-vui-cyan">
                             Laporan Warga ({rep.ticket_no})
                           </div>
-                          <div className="font-medium text-[#0F2A1D]">
+                          <div className="font-medium text-white">
                             {rep.category} — Kel. {rep.kelurahan}
                           </div>
-                          <p className="mt-1 text-[11px] text-[#526658]">{rep.description}</p>
-                          <div className="mt-1.5 inline-block rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[10px] font-bold text-[#1D4ED8]">
+                          <p className="mt-1 text-[11px] text-vui-gray">{rep.description}</p>
+                          <div className="mt-1.5 inline-block rounded-full bg-vui-blue/15 px-2.5 py-0.5 text-[10px] font-bold text-vui-cyan">
                             {rep.status}
                           </div>
                         </div>
@@ -882,27 +883,27 @@ export function DashboardView({
                     <Popup>
                       <div className="min-w-[200px] text-xs leading-relaxed">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold text-[#0F2A1D]">{tps.name}</span>
-                          <span className="font-mono text-[11px] font-semibold text-[#6B9071]">
+                          <span className="font-bold text-white">{tps.name}</span>
+                          <span className="font-mono text-[11px] font-semibold text-vui-gray">
                             {tps.id}
                           </span>
                         </div>
-                        <div className="text-[#526658]">Kel. {tps.kelurahan}</div>
-                        <div className="mt-2 grid grid-cols-2 gap-1.5 border-t border-[#ECF1EA] pt-2">
+                        <div className="text-vui-gray">Kel. {tps.kelurahan}</div>
+                        <div className="mt-2 grid grid-cols-2 gap-1.5 border-t border-white/10 pt-2">
                           <div>
-                            <span className="text-[#6B9071]">Isi bak:</span>{' '}
+                            <span className="text-vui-gray">Isi bak:</span>{' '}
                             <strong className="tabular-nums">{tps.fill_pct}%</strong>
                           </div>
                           <div>
-                            <span className="text-[#6B9071]">Jarak:</span>{' '}
+                            <span className="text-vui-gray">Jarak:</span>{' '}
                             <strong className="tabular-nums">{tps.distance_cm} cm</strong>
                           </div>
                           <div>
-                            <span className="text-[#6B9071]">Baterai:</span>{' '}
+                            <span className="text-vui-gray">Baterai:</span>{' '}
                             <strong className="tabular-nums">{tps.battery_pct}%</strong>
                           </div>
                           <div>
-                            <span className="text-[#6B9071]">Status:</span>{' '}
+                            <span className="text-vui-gray">Status:</span>{' '}
                             <strong>{meta.shortLabel}</strong>
                           </div>
                         </div>
@@ -920,9 +921,9 @@ export function DashboardView({
               type="button"
               onClick={() => setBasemap((prev) => (prev === 'satellite' ? 'osm' : 'satellite'))}
               title="Ganti gaya peta (Satelit / Peta Jalan)"
-              className="pointer-events-auto absolute bottom-4 left-4 z-[450] flex h-16 w-16 flex-col justify-between overflow-hidden rounded-2xl border-2 border-white bg-gradient-to-br from-[#375534] via-[#6B9071] to-[#0F2A1D] p-2 text-left text-white shadow-xl transition-transform hover:scale-105"
+              className="pointer-events-auto absolute bottom-4 left-4 z-[450] flex h-16 w-16 flex-col justify-between overflow-hidden rounded-2xl border-2 border-white/20 bg-gradient-to-br from-vui-blue via-vui-blue to-vui-navy p-2 text-left text-white shadow-xl transition-transform hover:scale-105"
             >
-              <Uicon name="layers" className="text-xs text-[#E3EED4]" />
+              <Uicon name="layers" className="text-xs text-white/85" />
               <span className="text-[10px] font-bold leading-tight">
                 {basemap === 'satellite' ? 'Peta' : 'Satelit'}
               </span>
@@ -931,11 +932,11 @@ export function DashboardView({
 
           {/* Selected TPS Glass Inspector Sheet (Overlay at Bottom of Map) */}
           {selectedNode ? (
-            <div className="pointer-events-auto absolute inset-x-3 bottom-3 z-[460] max-h-[68%] overflow-y-auto rounded-[24px] border border-white/80 bg-white/95 p-4 shadow-2xl backdrop-blur-md">
+            <div className="pointer-events-auto absolute inset-x-3 bottom-3 z-[460] max-h-[68%] overflow-y-auto rounded-[24px] border border-white/10 bg-vui-navy/90 p-4 shadow-2xl backdrop-blur-md">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-sm font-extrabold text-[#0F2A1D]">{selectedNode.name}</h3>
+                    <h3 className="text-sm font-extrabold text-white">{selectedNode.name}</h3>
                     <span
                       className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
                         STATUS_META[selectedNode.status].bg
@@ -946,7 +947,7 @@ export function DashboardView({
                       {selectedNode.status_label}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-xs text-[#526658]">
+                  <p className="mt-0.5 text-xs text-vui-gray">
                     Kel. {selectedNode.kelurahan} ·{' '}
                     <span className="font-mono text-[11px]">{selectedNode.id}</span> ·{' '}
                     {selectedNode.address}
@@ -956,55 +957,55 @@ export function DashboardView({
                   type="button"
                   onClick={() => setSelectedId(null)}
                   aria-label="Tutup panel inspeksi TPS"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F5F7F4] text-[#0F2A1D] hover:bg-[#E3EED4]"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/5 text-white hover:bg-white/10"
                 >
                   <Uicon name="cross-small" className="text-base" />
                 </button>
               </div>
 
               {selectedNode.anomaly_reason ? (
-                <div className="mt-2.5 rounded-xl border border-[#D8B4FE] bg-[#F3E8FF] px-3 py-2 text-xs text-[#6B21A8]">
+                <div className="mt-2.5 rounded-xl border border-vui-purple/40 bg-vui-purple/15 px-3 py-2 text-xs text-[#B794F4]">
                   <strong>Pembacaan tidak wajar:</strong> {selectedNode.anomaly_reason}. Dikecualikan
                   otomatis dari rute truk sampai sensor diperiksa.
                 </div>
               ) : null}
 
               <div className="mt-3 grid grid-cols-4 gap-2 text-xs">
-                <div className="rounded-2xl bg-[#F5F7F4] p-2.5">
-                  <div className="text-[10px] font-medium text-[#6B9071]">Isi Bak</div>
-                  <div className="mt-0.5 text-base font-extrabold text-[#0F2A1D] tabular-nums">
+                <div className="rounded-2xl bg-white/5 p-2.5">
+                  <div className="text-[10px] font-medium text-vui-gray">Isi Bak</div>
+                  <div className="mt-0.5 text-base font-extrabold text-white tabular-nums">
                     {selectedNode.fill_pct}%
                   </div>
-                  <div className="text-[10px] text-[#526658] tabular-nums">
+                  <div className="text-[10px] text-vui-gray tabular-nums">
                     {selectedNode.volume_m3}/{selectedNode.capacity_m3} m³
                   </div>
                 </div>
-                <div className="rounded-2xl bg-[#F5F7F4] p-2.5">
-                  <div className="text-[10px] font-medium text-[#6B9071]">Ultrasonik</div>
-                  <div className="mt-0.5 text-base font-extrabold text-[#0F2A1D] tabular-nums">
+                <div className="rounded-2xl bg-white/5 p-2.5">
+                  <div className="text-[10px] font-medium text-vui-gray">Ultrasonik</div>
+                  <div className="mt-0.5 text-base font-extrabold text-white tabular-nums">
                     {selectedNode.distance_cm} cm
                   </div>
-                  <div className="text-[10px] text-[#526658] tabular-nums">
+                  <div className="text-[10px] text-vui-gray tabular-nums">
                     Bak {selectedNode.bin_height_cm} cm
                   </div>
                 </div>
-                <div className="rounded-2xl bg-[#F5F7F4] p-2.5">
-                  <div className="text-[10px] font-medium text-[#6B9071]">Baterai</div>
+                <div className="rounded-2xl bg-white/5 p-2.5">
+                  <div className="text-[10px] font-medium text-vui-gray">Baterai</div>
                   <div
                     className={`mt-0.5 text-base font-extrabold tabular-nums ${
-                      selectedNode.low_battery ? 'text-[#B91C1C]' : 'text-[#375534]'
+                      selectedNode.low_battery ? 'text-[#FF6B6B]' : 'text-vui-cyan'
                     }`}
                   >
                     {selectedNode.battery_pct}%
                   </div>
-                  <div className="text-[10px] text-[#526658]">Panel surya</div>
+                  <div className="text-[10px] text-vui-gray">Panel surya</div>
                 </div>
-                <div className="rounded-2xl bg-[#F5F7F4] p-2.5">
-                  <div className="text-[10px] font-medium text-[#6B9071]">Suhu / LoRa</div>
-                  <div className="mt-0.5 text-base font-extrabold text-[#0F2A1D] tabular-nums">
+                <div className="rounded-2xl bg-white/5 p-2.5">
+                  <div className="text-[10px] font-medium text-vui-gray">Suhu / LoRa</div>
+                  <div className="mt-0.5 text-base font-extrabold text-white tabular-nums">
                     {selectedNode.temp_c}°C
                   </div>
-                  <div className="text-[10px] text-[#526658] tabular-nums">
+                  <div className="text-[10px] text-vui-gray tabular-nums">
                     {selectedNode.rssi_dbm} dBm
                   </div>
                 </div>
@@ -1013,29 +1014,29 @@ export function DashboardView({
               {/* 48-Hour Area Chart */}
               <div className="mt-3">
                 <div className="mb-1.5 flex items-center justify-between text-[11px]">
-                  <span className="font-bold text-[#0F2A1D]">Tren keterisian 48 jam terakhir</span>
-                  <span className="font-mono text-[10px] text-[#6B9071]">
+                  <span className="font-bold text-white">Tren keterisian 48 jam terakhir</span>
+                  <span className="font-mono text-[10px] text-vui-gray">
                     {selectedNode.dev_eui} · {formatTimeWib(selectedNode.recorded_at)}
                   </span>
                 </div>
-                <div className="h-[135px] w-full rounded-2xl bg-[#F5F7F4] p-2">
+                <div className="h-[135px] w-full rounded-2xl bg-white/5 p-2">
                   {loadingHist ? (
-                    <div className="flex h-full items-center justify-center text-xs text-[#6B9071]">
+                    <div className="flex h-full items-center justify-center text-xs text-vui-gray">
                       Memuat riwayat telemetri...
                     </div>
                   ) : (
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={history}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#DCE5DC" />
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
                         <XAxis
                           dataKey="recorded_at"
                           tickFormatter={formatShortHour}
-                          tick={{ fontSize: 10, fill: '#526658' }}
+                          tick={{ fontSize: 10, fill: '#A0AEC0' }}
                           minTickGap={28}
                         />
                         <YAxis
                           domain={[0, 100]}
-                          tick={{ fontSize: 10, fill: '#526658' }}
+                          tick={{ fontSize: 10, fill: '#A0AEC0' }}
                           unit="%"
                           width={32}
                         />
@@ -1045,14 +1046,14 @@ export function DashboardView({
                         />
                         <ReferenceLine
                           y={selectedNode.alarm_threshold_pct}
-                          stroke="#EF4444"
+                          stroke="#F5365C"
                           strokeDasharray="4 4"
                         />
                         <Area
                           type="monotone"
                           dataKey="fill_pct"
-                          stroke="#375534"
-                          fill="#6B9071"
+                          stroke="#2CD9FF"
+                          fill="#0075FF"
                           fillOpacity={0.25}
                           strokeWidth={2}
                         />
@@ -1069,11 +1070,11 @@ export function DashboardView({
       {/* LOWER SECTION: ACTIVE ALARMS + 20 PILOT TPS DATA TABLE */}
       <div ref={tableSectionRef} className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         {/* Active Alarms Feed */}
-        <div className="flex flex-col overflow-hidden rounded-[26px] border border-[#E5ECE4] bg-[#F5F7F4] xl:col-span-4">
-          <div className="flex items-center justify-between border-b border-[#E5ECE4] bg-white px-5 py-4">
+        <div className="vui-card flex flex-col overflow-hidden xl:col-span-4">
+          <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
             <div>
-              <h3 className="text-sm font-bold text-[#0F2A1D]">Peringatan Perlu Tindakan</h3>
-              <p className="mt-0.5 text-xs text-[#6B9071]">
+              <h3 className="text-sm font-bold text-white">Peringatan Perlu Tindakan</h3>
+              <p className="mt-0.5 text-xs text-vui-gray">
                 Otomatis saat bak ≥{overview?.config.alarm_threshold_pct ?? 80}%, terputus &gt;
                 {overview?.config.offline_hours ?? 3} jam, atau baterai lemah
               </p>
@@ -1081,15 +1082,15 @@ export function DashboardView({
             <button
               type="button"
               onClick={onJumpToVrp}
-              className="shrink-0 rounded-full bg-[#0F2A1D] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#375534]"
+              className="shrink-0 rounded-[12px] bg-vui-blue px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-vui-blue-dark"
             >
               Susun Rute
             </button>
           </div>
 
-          <div className="max-h-[420px] flex-1 divide-y divide-[#E5ECE4] overflow-y-auto">
+          <div className="max-h-[420px] flex-1 divide-y divide-white/10 overflow-y-auto">
             {(overview?.active_alarms ?? []).length === 0 ? (
-              <div className="p-8 text-center text-xs text-[#526658]">
+              <div className="p-8 text-center text-xs text-vui-gray">
                 Seluruh 20 TPS dalam kondisi aman dan terpantau aktif.
               </div>
             ) : (
@@ -1098,30 +1099,30 @@ export function DashboardView({
                   key={al.id}
                   type="button"
                   onClick={() => setSelectedId(al.tps_id)}
-                  className="flex w-full items-start gap-3 bg-white/60 px-5 py-3.5 text-left transition-colors hover:bg-[#E3EED4]/55"
+                  className="flex w-full items-start gap-3 bg-transparent px-5 py-3.5 text-left transition-colors hover:bg-white/5"
                 >
-                  <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white shadow-2xs">
+                  <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/5 shadow-2xs">
                     {al.alarm_type === 'FULL_THRESHOLD' ? (
-                      <Uicon name="triangle-warning" className="text-sm text-[#DC2626]" />
+                      <Uicon name="triangle-warning" className="text-sm text-[#FF6B6B]" />
                     ) : al.alarm_type === 'OFFLINE' ? (
-                      <Uicon name="wifi-slash" className="text-sm text-[#475569]" />
+                      <Uicon name="wifi-slash" className="text-sm text-vui-gray" />
                     ) : al.alarm_type === 'LOW_BATTERY' ? (
-                      <Uicon name="battery-exclamation" className="text-sm text-[#B45309]" />
+                      <Uicon name="battery-exclamation" className="text-sm text-vui-orange" />
                     ) : (
-                      <Uicon name="signal-stream" className="text-sm text-[#7E22CE]" />
+                      <Uicon name="signal-stream" className="text-sm text-[#B794F4]" />
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-xs font-bold text-[#0F2A1D]">
+                      <span className="truncate text-xs font-bold text-white">
                         {al.tps_name}
                       </span>
-                      <span className="shrink-0 font-mono text-[11px] font-semibold text-[#6B9071]">
+                      <span className="shrink-0 font-mono text-[11px] font-semibold text-vui-gray">
                         {al.tps_id}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs leading-relaxed text-[#526658]">{al.message}</p>
-                    <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[#6B9071]">
+                    <p className="mt-0.5 text-xs leading-relaxed text-vui-gray">{al.message}</p>
+                    <div className="mt-1 flex items-center gap-1.5 text-[11px] text-vui-gray">
                       <Uicon name="clock" className="text-[11px]" /> Kel. {al.kelurahan}
                     </div>
                   </div>
@@ -1132,13 +1133,13 @@ export function DashboardView({
         </div>
 
         {/* 20 Pilot TPS Data Table */}
-        <div className="overflow-hidden rounded-[26px] border border-[#E5ECE4] bg-white xl:col-span-8">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ECF1EA] px-5 py-4">
+        <div className="vui-card overflow-hidden xl:col-span-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
             <div>
-              <h3 className="text-[15px] font-bold text-[#0F2A1D]">
+              <h3 className="text-[15px] font-bold text-white">
                 Daftar 20 TPS Wilayah Pilot Kedungkandang
               </h3>
-              <p className="mt-0.5 text-xs text-[#6B9071]">
+              <p className="mt-0.5 text-xs text-vui-gray">
                 Menampilkan {filteredNodes.length} dari {nodes.length} titik TPS · klik baris untuk
                 melihat detail sensor di peta
               </p>
@@ -1151,7 +1152,7 @@ export function DashboardView({
                     setStatusFilter('all');
                     onClearFilters();
                   }}
-                  className="rounded-full bg-[#E3EED4] px-3.5 py-1.5 text-xs font-semibold text-[#0F2A1D] hover:bg-[#AEC3B0]/60"
+                  className="rounded-full bg-vui-blue/15 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-vui-blue/25"
                 >
                   Reset Filter
                 </button>
@@ -1159,16 +1160,16 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={onRefresh}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F7F4] px-3.5 py-2 text-xs font-semibold text-[#0F2A1D] hover:bg-[#E3EED4]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/5 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/10"
               >
-                <Uicon name="refresh" className="text-xs text-[#375534]" /> Segarkan
+                <Uicon name="refresh" className="text-xs text-vui-cyan" /> Segarkan
               </button>
             </div>
           </div>
 
           <div className="max-h-[420px] overflow-auto">
             <table className="w-full text-left text-[13px]">
-              <thead className="sticky top-0 z-10 border-b border-[#ECF1EA] bg-[#F5F7F4] text-xs text-[#526658]">
+              <thead className="sticky top-0 z-10 border-b border-white/10 bg-vui-navy text-xs text-vui-gray">
                 <tr>
                   <th className="px-5 py-3 font-semibold">Nama TPS</th>
                   <th className="px-3 py-3 font-semibold">Kelurahan</th>
@@ -1179,7 +1180,7 @@ export function DashboardView({
                   <th className="px-3 py-3 font-semibold">Pembaruan</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F0F4EE]">
+              <tbody className="divide-y divide-white/5">
                 {filteredNodes.map((n) => {
                   const meta = STATUS_META[n.status];
                   const isSel = selectedId === n.id;
@@ -1196,15 +1197,15 @@ export function DashboardView({
                           setSelectedId(n.id);
                         }
                       }}
-                      className={`cursor-pointer transition-colors hover:bg-[#F5F7F4] ${
-                        isSel ? 'bg-[#E3EED4]/65' : ''
+                      className={`cursor-pointer transition-colors hover:bg-white/5 ${
+                        isSel ? 'bg-vui-blue/15' : ''
                       }`}
                     >
                       <td className="px-5 py-3">
-                        <div className="font-bold text-[#0F2A1D]">{n.name}</div>
-                        <div className="font-mono text-[11px] text-[#6B9071]">{n.id}</div>
+                        <div className="font-bold text-white">{n.name}</div>
+                        <div className="font-mono text-[11px] text-vui-gray">{n.id}</div>
                       </td>
-                      <td className="px-3 py-3 text-[#0F2A1D]">{n.kelurahan}</td>
+                      <td className="px-3 py-3 text-white">{n.kelurahan}</td>
                       <td className="px-3 py-3">
                         <span
                           className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${meta.bg} ${meta.color} ${meta.border}`}
@@ -1215,7 +1216,7 @@ export function DashboardView({
                       </td>
                       <td className="px-3 py-3 tabular-nums">
                         <div className="flex items-center gap-2.5">
-                          <div className="h-2 w-16 overflow-hidden rounded-full bg-[#E6ECE5]">
+                          <div className="h-2 w-16 overflow-hidden rounded-full bg-white/10">
                             <div
                               className="h-full rounded-full"
                               style={{
@@ -1224,22 +1225,22 @@ export function DashboardView({
                               }}
                             />
                           </div>
-                          <span className="font-bold text-[#0F2A1D]">{n.fill_pct}%</span>
+                          <span className="font-bold text-white">{n.fill_pct}%</span>
                         </div>
                       </td>
-                      <td className="px-3 py-3 font-mono text-xs text-[#0F2A1D] tabular-nums">
+                      <td className="px-3 py-3 font-mono text-xs text-white tabular-nums">
                         {n.distance_cm} cm
                       </td>
                       <td className="px-3 py-3 tabular-nums">
                         <span
                           className={
-                            n.low_battery ? 'font-bold text-[#B91C1C]' : 'font-medium text-[#375534]'
+                            n.low_battery ? 'font-bold text-[#FF6B6B]' : 'font-medium text-vui-cyan'
                           }
                         >
                           {n.battery_pct}%
                         </span>
                       </td>
-                      <td className="px-3 py-3 text-xs text-[#6B9071] tabular-nums">
+                      <td className="px-3 py-3 text-xs text-vui-gray tabular-nums">
                         {formatTimeWib(n.recorded_at)}
                       </td>
                     </tr>
