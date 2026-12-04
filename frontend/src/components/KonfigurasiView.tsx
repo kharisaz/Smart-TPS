@@ -123,31 +123,31 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
         {/* Pengaturan Batas Peringatan & Downlink */}
         <form
           onSubmit={handleSave}
-          className="space-y-4 rounded-xl border border-[#DDE3E0] bg-white p-5 lg:col-span-7"
+          className="space-y-4 vui-card p-5 lg:col-span-7"
         >
           <div>
-            <h2 className="text-base font-semibold text-[#15201D]">
+            <h2 className="text-base font-semibold text-white">
               Pengaturan Batas Peringatan &amp; Sensor Lapangan
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-[#4B5B56]">
+            <p className="mt-1 text-xs leading-relaxed text-[#A0AEC0]">
               Ubah batas kepenuhan dan jeda kirim data sensor dari jarak jauh (downlink LoRaWAN).
               Seluruh perubahan tercatat di riwayat aktivitas demi keamanan sistem.
             </p>
           </div>
 
           {msg ? (
-            <div className="flex items-center gap-2 rounded-lg border border-[#86EFAC] bg-[#ECFDF3] px-3 py-2 text-xs text-[#15803D]">
+            <div className="flex items-center gap-2 rounded-[12px] border border-[#01B574]/40 bg-[#01B574]/15 px-3 py-2 text-xs text-[#01B574]">
               <CheckCircle2 className="h-4 w-4 shrink-0" /> {msg}
             </div>
           ) : null}
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <label className="block text-xs">
-              <span className="mb-1 block font-medium text-[#15201D]">Perangkat Tujuan</span>
+              <span className="mb-1 block font-medium text-white">Perangkat Tujuan</span>
               <select
                 value={targetTps}
                 onChange={(e) => setTargetTps(e.target.value)}
-                className="w-full rounded-lg border border-[#DDE3E0] bg-white px-3 py-2 text-xs"
+                className="w-full rounded-[12px] border border-white/10 bg-white/5 px-3 py-2 text-xs"
               >
                 <option value="ALL">Semua 20 Sensor TPS</option>
                 {nodes.map((n) => (
@@ -159,7 +159,7 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
             </label>
 
             <label className="block text-xs">
-              <span className="mb-1 block font-medium text-[#15201D]">
+              <span className="mb-1 block font-medium text-white">
                 Jeda kirim data sensor (menit)
               </span>
               <input
@@ -168,12 +168,12 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
                 max={240}
                 value={intervalMin}
                 onChange={(e) => setIntervalMin(Number(e.target.value))}
-                className="w-full rounded-lg border border-[#DDE3E0] px-3 py-2 text-xs tabular-nums"
+                className="w-full rounded-[12px] border border-white/10 px-3 py-2 text-xs tabular-nums"
               />
             </label>
 
             <label className="block text-xs">
-              <span className="mb-1 block font-medium text-[#15201D]">
+              <span className="mb-1 block font-medium text-white">
                 Batas peringatan penuh (%)
               </span>
               <input
@@ -182,12 +182,12 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
                 max={98}
                 value={alarmThr}
                 onChange={(e) => setAlarmThr(Number(e.target.value))}
-                className="w-full rounded-lg border border-[#DDE3E0] px-3 py-2 text-xs tabular-nums"
+                className="w-full rounded-[12px] border border-white/10 px-3 py-2 text-xs tabular-nums"
               />
             </label>
 
             <label className="block text-xs">
-              <span className="mb-1 block font-medium text-[#15201D]">
+              <span className="mb-1 block font-medium text-white">
                 Batas sensor dianggap terputus (jam)
               </span>
               <input
@@ -196,24 +196,24 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
                 max={24}
                 value={offlineHrs}
                 onChange={(e) => setOfflineHrs(Number(e.target.value))}
-                className="w-full rounded-lg border border-[#DDE3E0] px-3 py-2 text-xs tabular-nums"
+                className="w-full rounded-[12px] border border-white/10 px-3 py-2 text-xs tabular-nums"
               />
             </label>
 
             <label className="block text-xs">
-              <span className="mb-1 block font-medium text-[#15201D]">Batas status waspada (%)</span>
+              <span className="mb-1 block font-medium text-white">Batas status waspada (%)</span>
               <input
                 type="number"
                 min={30}
                 max={85}
                 value={warnThr}
                 onChange={(e) => setWarnThr(Number(e.target.value))}
-                className="w-full rounded-lg border border-[#DDE3E0] px-3 py-2 text-xs tabular-nums"
+                className="w-full rounded-[12px] border border-white/10 px-3 py-2 text-xs tabular-nums"
               />
             </label>
 
             <label className="block text-xs">
-              <span className="mb-1 block font-medium text-[#15201D]">
+              <span className="mb-1 block font-medium text-white">
                 Batas baterai lemah (%)
               </span>
               <input
@@ -222,21 +222,21 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
                 max={50}
                 value={battLow}
                 onChange={(e) => setBattLow(Number(e.target.value))}
-                className="w-full rounded-lg border border-[#DDE3E0] px-3 py-2 text-xs tabular-nums"
+                className="w-full rounded-[12px] border border-white/10 px-3 py-2 text-xs tabular-nums"
               />
             </label>
           </div>
 
-          <div className="border-t border-[#EDF1EF] pt-3.5">
+          <div className="border-t border-white/10 pt-3.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#15201D]">
+              <span className="text-xs font-semibold text-white">
                 Hubungkan ke Bot Telegram Asli (Opsional)
               </span>
-              <span className="text-[11px] text-[#4B5B56]">
+              <span className="text-[11px] text-[#A0AEC0]">
                 Status: {tgConfigured ? 'Terhubung ke BotFather' : 'Simulasi di Aplikasi'}
               </span>
             </div>
-            <p className="mt-0.5 text-[11px] text-[#4B5B56]">
+            <p className="mt-0.5 text-[11px] text-[#A0AEC0]">
               Biarkan kosong jika hanya menggunakan panel simulasi notifikasi di pojok kanan atas.
             </p>
             <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -245,14 +245,14 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
                 value={tgToken}
                 onChange={(e) => setTgToken(e.target.value)}
                 placeholder="Token dari @BotFather (opsional)"
-                className="rounded-lg border border-[#DDE3E0] px-3 py-2 text-xs"
+                className="rounded-[12px] border border-white/10 px-3 py-2 text-xs"
               />
               <input
                 type="text"
                 value={tgChatId}
                 onChange={(e) => setTgChatId(e.target.value)}
                 placeholder="Chat ID grup petugas (opsional)"
-                className="rounded-lg border border-[#DDE3E0] px-3 py-2 text-xs"
+                className="rounded-[12px] border border-white/10 px-3 py-2 text-xs"
               />
             </div>
           </div>
@@ -260,7 +260,7 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F5C4A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0A4336] disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#0075FF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0060D1] disabled:opacity-60"
           >
             <Send className="h-3.5 w-3.5" /> {saving ? 'Menyimpan...' : 'Simpan & Kirim Pengaturan'}
           </button>
@@ -270,13 +270,13 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
         <div className="space-y-4 lg:col-span-5">
           <form
             onSubmit={handleCsvImport}
-            className="space-y-3 rounded-xl border border-[#DDE3E0] bg-white p-5"
+            className="space-y-3 vui-card p-5"
           >
             <div className="flex items-center gap-2">
-              <FileUp className="h-4 w-4 text-[#0F5C4A]" />
-              <h3 className="text-sm font-semibold text-[#15201D]">Impor Data Sensor dari File CSV</h3>
+              <FileUp className="h-4 w-4 text-[#2CD9FF]" />
+              <h3 className="text-sm font-semibold text-white">Impor Data Sensor dari File CSV</h3>
             </div>
-            <p className="text-xs leading-relaxed text-[#4B5B56]">
+            <p className="text-xs leading-relaxed text-[#A0AEC0]">
               Unggah data CSV berisi kolom <code>tps_id</code>, <code>fill_pct</code> (atau{' '}
               <code>distance_cm</code>), <code>temp_c</code>, dan <code>battery_pct</code> untuk
               memasukkan data uji atau data lapangan DLH.
@@ -285,10 +285,10 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
               type="file"
               accept=".csv,text/csv"
               onChange={(e) => setCsvFile(e.target.files?.[0] ?? null)}
-              className="w-full rounded-lg border border-dashed border-[#CBD5E1] bg-[#FAFBFB] p-2.5 text-xs"
+              className="w-full rounded-[12px] border border-dashed border-white/20 bg-white/[0.03] p-2.5 text-xs"
             />
             {importResult ? (
-              <div className="rounded-lg border border-[#B7E1D5] bg-[#EDF7F4] px-3 py-2 text-xs text-[#0F5C4A]">
+              <div className="rounded-[12px] border border-[#0075FF]/40 bg-[#0075FF]/15 px-3 py-2 text-xs text-[#2CD9FF]">
                 {importResult}
               </div>
             ) : null}
@@ -296,40 +296,40 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
               <button
                 type="button"
                 onClick={downloadSampleCsv}
-                className="text-xs font-medium text-[#0F5C4A] underline"
+                className="text-xs font-medium text-[#2CD9FF] underline"
               >
                 Unduh contoh file CSV
               </button>
               <button
                 type="submit"
                 disabled={!csvFile || importing}
-                className="rounded-lg bg-[#15201D] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#293B36] disabled:opacity-50"
+                className="rounded-[12px] bg-[#0075FF] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0060D1] disabled:opacity-50"
               >
                 {importing ? 'Memproses...' : 'Impor Data'}
               </button>
             </div>
           </form>
 
-          <div className="overflow-hidden rounded-xl border border-[#DDE3E0] bg-white">
-            <div className="flex items-center gap-2 border-b border-[#DDE3E0] px-4 py-3">
-              <Radio className="h-4 w-4 text-[#0F5C4A]" />
-              <h3 className="text-sm font-semibold text-[#15201D]">Riwayat Pengiriman ke Sensor</h3>
+          <div className="overflow-hidden vui-card">
+            <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
+              <Radio className="h-4 w-4 text-[#2CD9FF]" />
+              <h3 className="text-sm font-semibold text-white">Riwayat Pengiriman ke Sensor</h3>
             </div>
-            <div className="divide-y divide-[#EDF1EF]">
+            <div className="divide-y divide-white/10">
               {downlinks.length === 0 ? (
-                <div className="p-4 text-xs text-[#4B5B56]">
+                <div className="p-4 text-xs text-[#A0AEC0]">
                   Belum ada perintah pengaturan yang dikirim ke sensor.
                 </div>
               ) : (
                 downlinks.map((d) => (
                   <div key={d.id} className="px-4 py-2.5 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="font-semibold text-[#15201D]">Tujuan: {d.target_tps_id}</span>
-                      <span className="text-[11px] text-[#4B5B56] tabular-nums">
+                      <span className="font-semibold text-white">Tujuan: {d.target_tps_id}</span>
+                      <span className="text-[11px] text-[#A0AEC0] tabular-nums">
                         {formatTimeWib(d.sent_at)}
                       </span>
                     </div>
-                    <div className="mt-0.5 text-[11px] text-[#4B5B56]">
+                    <div className="mt-0.5 text-[11px] text-[#A0AEC0]">
                       Batas {d.alarm_threshold_pct}% | Jeda {d.interval_min} menit | {d.status}
                     </div>
                   </div>
@@ -341,15 +341,15 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
       </div>
 
       {/* Riwayat Aktivitas & Keamanan (Audit Log — Risiko #4, #5, #8) */}
-      <div className="overflow-hidden rounded-xl border border-[#DDE3E0] bg-white">
-        <div className="flex items-center justify-between border-b border-[#DDE3E0] px-5 py-3.5">
+      <div className="overflow-hidden vui-card">
+        <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-[#0F5C4A]" />
+            <ShieldCheck className="h-4 w-4 text-[#2CD9FF]" />
             <div>
-              <h3 className="text-sm font-semibold text-[#15201D]">
+              <h3 className="text-sm font-semibold text-white">
                 Riwayat Aktivitas &amp; Keamanan Sistem (Audit Log)
               </h3>
-              <p className="text-xs text-[#4B5B56]">
+              <p className="text-xs text-[#A0AEC0]">
                 Mencatat setiap konfirmasi pengangkutan, verifikasi laporan warga, perubahan batas
                 sensor, dan ekspor Satu Data.
               </p>
@@ -358,7 +358,7 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#DDE3E0] bg-[#F8FAF9] text-[#4B5B56]">
+            <thead className="border-b border-white/10 text-[10px] uppercase tracking-wider text-[#A0AEC0]">
               <tr>
                 <th className="px-5 py-2.5 font-semibold">Waktu</th>
                 <th className="px-3 py-2.5 font-semibold">Pelaku</th>
@@ -366,19 +366,19 @@ export function KonfigurasiView({ nodes, onUpdated }: Props) {
                 <th className="px-3 py-2.5 font-semibold">Keterangan</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EDF1EF]">
+            <tbody className="divide-y divide-white/10">
               {auditLogs.map((log) => (
-                <tr key={log.id} className="hover:bg-[#F8FAF9]">
-                  <td className="whitespace-nowrap px-5 py-2.5 text-[#4B5B56] tabular-nums">
+                <tr key={log.id} className="hover:bg-white/5">
+                  <td className="whitespace-nowrap px-5 py-2.5 text-[#A0AEC0] tabular-nums">
                     {formatTimeWib(log.created_at)}
                   </td>
-                  <td className="px-3 py-2.5 font-medium text-[#15201D]">{log.actor}</td>
+                  <td className="px-3 py-2.5 font-medium text-white">{log.actor}</td>
                   <td className="px-3 py-2.5">
-                    <span className="rounded bg-[#F3F5F4] px-2 py-0.5 text-[11px] font-medium text-[#15201D]">
+                    <span className="rounded bg-white/5 px-2 py-0.5 text-[11px] font-medium text-white">
                       {ACTION_LABELS[log.action] ?? log.action}
                     </span>
                   </td>
-                  <td className="px-3 py-2.5 text-[#4B5B56]">{log.detail}</td>
+                  <td className="px-3 py-2.5 text-[#A0AEC0]">{log.detail}</td>
                 </tr>
               ))}
             </tbody>

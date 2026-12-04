@@ -4,6 +4,7 @@ import {
   Cpu,
   Database,
   Map as MapIcon,
+  MapPin,
   MessageSquareWarning,
   Route as RouteIcon,
   Sliders,
@@ -94,22 +95,21 @@ export default function App() {
   }
 
   const allowedNav = NAV_ITEMS.filter((item) => ROLE_META[role].allowed.includes(item.id));
+  const currentNav = NAV_ITEMS.find((item) => item.id === tab);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F3F5F4] text-[#15201D] lg:flex-row">
+    <div className="flex min-h-screen flex-col lg:flex-row">
       {/* Sidebar Navigasi */}
-      <aside className="flex shrink-0 flex-col border-b border-[#DDE3E0] bg-white lg:w-[244px] lg:border-r lg:border-b-0">
-        <div className="flex items-center gap-3 border-b border-[#EDF1EF] px-5 py-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0F5C4A] text-sm font-bold text-white">
-            ST
+      <aside className="vui-sidebar flex shrink-0 flex-col max-lg:m-2.5 lg:sticky lg:top-2.5 lg:m-2.5 lg:h-[calc(100vh-20px)] lg:w-[264px]">
+        <div className="px-6 pt-7 pb-5 text-center">
+          <div className="bg-linear-to-br from-white from-70% to-white/0 bg-clip-text text-sm font-medium tracking-[0.2em] text-transparent">
+            SMART-TPS
           </div>
-          <div>
-            <div className="text-[15px] font-bold tracking-tight text-[#15201D]">Smart-TPS</div>
-            <div className="text-xs text-[#4B5B56]">DLH Kota Malang</div>
-          </div>
+          <div className="mt-1 text-[11px] text-[#A0AEC0]">DLH Kota Malang</div>
         </div>
+        <div className="mx-6 h-px bg-linear-to-r from-transparent via-white/40 to-transparent" />
 
-        <nav className="flex gap-1 overflow-x-auto p-3 lg:flex-1 lg:flex-col">
+        <nav className="flex gap-1 overflow-x-auto px-4 py-5 lg:flex-1 lg:flex-col lg:overflow-y-auto">
           {allowedNav.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
@@ -118,84 +118,102 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => setTab(item.id)}
-                className={`flex shrink-0 items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-[13px] font-medium transition-colors ${
-                  active
-                    ? 'bg-[#EDF7F4] font-semibold text-[#0F5C4A]'
-                    : 'text-[#4B5B56] hover:bg-[#F3F5F4] hover:text-[#15201D]'
+                className={`flex shrink-0 items-center gap-3 rounded-[15px] px-3 py-2.5 text-left text-sm font-medium text-white transition-colors ${
+                  active ? 'bg-[#1A1F37] shadow-[0_3.5px_5.5px_rgba(0,0,0,0.02)]' : 'hover:bg-white/5'
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0" />
+                <span
+                  className={`flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[12px] ${
+                    active ? 'bg-[#0075FF]' : 'bg-[#1A1F37]'
+                  }`}
+                >
+                  <Icon className={`h-[15px] w-[15px] ${active ? 'text-white' : 'text-[#0075FF]'}`} />
+                </span>
                 <span>{item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        <div className="hidden border-t border-[#EDF1EF] p-4 text-xs text-[#4B5B56] lg:block">
-          <div className="font-semibold text-[#15201D]">Wilayah Pilot Kedungkandang</div>
-          <p className="mt-1 leading-relaxed text-[11px]">
-            20 titik TPS terpantau otomatis. Timbulan 164,01 ton/hari (Satu Data Kota Malang, 2024).
-          </p>
+        <div className="hidden p-4 lg:block">
+          <div className="vui-promo p-4 text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-white">
+              <MapPin className="h-5 w-5 text-[#0075FF]" />
+            </div>
+            <div className="mt-3 text-sm font-bold">Wilayah Pilot Kedungkandang</div>
+            <p className="mt-1 text-[11px] leading-relaxed text-white/85">
+              20 titik TPS terpantau otomatis. Timbulan 164,01 ton/hari (Satu Data Kota Malang, 2024).
+            </p>
+          </div>
         </div>
       </aside>
 
       {/* Area Konten Utama */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DDE3E0] bg-white px-4 py-3 lg:px-6">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="text-xs font-medium text-[#4B5B56]">Tampilan sebagai:</span>
-            <div className="inline-flex rounded-lg border border-[#DDE3E0] bg-[#F3F5F4] p-0.5">
-              {(['admin', 'petugas', 'warga'] as UserRole[]).map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  onClick={() => handleRoleSwitch(r)}
-                  className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                    role === r
-                      ? 'bg-white text-[#0F5C4A] shadow-2xs'
-                      : 'text-[#4B5B56] hover:text-[#15201D]'
-                  }`}
-                >
-                  {ROLE_META[r].label}
-                </button>
-              ))}
+        <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 pt-5 pb-1 lg:px-6">
+          <div>
+            <div className="text-xs text-[#A0AEC0]">
+              Halaman / <span className="text-white">{currentNav?.label}</span>
             </div>
+            <h1 className="mt-0.5 text-base font-bold text-white">{currentNav?.label}</h1>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setTgOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDE3E0] bg-white px-3 py-1.5 text-xs font-medium text-[#15201D] hover:bg-[#F3F5F4]"
-            >
-              <Bot className="h-3.5 w-3.5 text-[#0F5C4A]" />
-              Notifikasi Telegram
-              {overview && overview.summary.active_alarm_count > 0 ? (
-                <span className="rounded-full bg-[#B91C1C] px-1.5 py-0.2 text-[10px] font-bold text-white tabular-nums">
-                  {overview.summary.active_alarm_count}
-                </span>
-              ) : null}
-            </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="text-xs font-medium text-[#A0AEC0]">Tampilan sebagai:</span>
+              <div className="inline-flex rounded-[15px] border border-white/15 bg-[#060B28]/60 p-1">
+                {(['admin', 'petugas', 'warga'] as UserRole[]).map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => handleRoleSwitch(r)}
+                    className={`rounded-[11px] px-3 py-1.5 text-xs font-medium transition-colors ${
+                      role === r
+                        ? 'bg-[#0075FF] text-white shadow-[0_4px_12px_rgba(0,117,255,0.4)]'
+                        : 'text-[#A0AEC0] hover:text-white'
+                    }`}
+                  >
+                    {ROLE_META[r].label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-            <button
-              type="button"
-              onClick={() => setSimOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#15201D] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#293B36]"
-            >
-              <Cpu className="h-3.5 w-3.5" /> Simulasi Sensor
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setTgOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-[15px] border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-medium text-white hover:bg-white/10"
+              >
+                <Bot className="h-3.5 w-3.5 text-[#2CD9FF]" />
+                Notifikasi Telegram
+                {overview && overview.summary.active_alarm_count > 0 ? (
+                  <span className="rounded-full bg-[#E31A1A] px-1.5 py-0.5 text-[10px] leading-none font-bold text-white tabular-nums">
+                    {overview.summary.active_alarm_count}
+                  </span>
+                ) : null}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSimOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-[15px] bg-[#0075FF] px-3.5 py-2 text-xs font-bold text-white shadow-[0_4px_14px_rgba(0,117,255,0.4)] hover:bg-[#0060D1]"
+              >
+                <Cpu className="h-3.5 w-3.5" /> Simulasi Sensor
+              </button>
+            </div>
           </div>
         </header>
 
         <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 lg:p-6">
           {apiError ? (
-            <div className="mb-4 rounded-xl border border-[#FCA5A5] bg-[#FEE2E2] px-4 py-3 text-xs text-[#B91C1C]">
+            <div className="mb-4 rounded-[20px] border border-[#E31A1A]/40 bg-[#E31A1A]/15 px-4 py-3 text-xs text-[#FF8E8E]">
               <strong>Koneksi server terputus:</strong> {apiError}
             </div>
           ) : null}
 
           {loading ? (
-            <div className="flex h-64 items-center justify-center text-sm text-[#4B5B56]">
+            <div className="flex h-64 items-center justify-center text-sm text-[#A0AEC0]">
               Memuat data 20 TPS Kecamatan Kedungkandang...
             </div>
           ) : tab === 'dashboard' ? (

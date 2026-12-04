@@ -6,42 +6,42 @@ export const STATUS_META: Record<
 > = {
   critical: {
     label: 'Penuh (≥80%)',
-    color: 'text-[#B91C1C]',
-    bg: 'bg-[#FEE2E2]',
-    border: 'border-[#FCA5A5]',
-    hex: '#DC2626',
+    color: 'text-[#FF6B6B]',
+    bg: 'bg-[#E31A1A]/15',
+    border: 'border-[#E31A1A]/40',
+    hex: '#F5365C',
   },
   warning: {
     label: 'Waspada (60–79%)',
-    color: 'text-[#B45309]',
-    bg: 'bg-[#FEF3C7]',
-    border: 'border-[#FCD34D]',
-    hex: '#D97706',
+    color: 'text-[#F6AD55]',
+    bg: 'bg-[#F6AD55]/15',
+    border: 'border-[#F6AD55]/40',
+    hex: '#F6AD55',
   },
   safe: {
     label: 'Aman (<60%)',
-    color: 'text-[#15803D]',
-    bg: 'bg-[#ECFDF3]',
-    border: 'border-[#86EFAC]',
-    hex: '#16A34A',
+    color: 'text-[#01B574]',
+    bg: 'bg-[#01B574]/20',
+    border: 'border-[#01B574]/50',
+    hex: '#01B574',
   },
   offline: {
     label: 'Offline (>3 jam)',
-    color: 'text-[#475569]',
-    bg: 'bg-[#F1F5F9]',
-    border: 'border-[#CBD5E1]',
-    hex: '#64748B',
+    color: 'text-[#A0AEC0]',
+    bg: 'bg-white/10',
+    border: 'border-white/20',
+    hex: '#718096',
   },
   anomaly: {
     label: 'Anomali Sensor',
-    color: 'text-[#7E22CE]',
-    bg: 'bg-[#F3E8FF]',
-    border: 'border-[#D8B4FE]',
-    hex: '#9333EA',
+    color: 'text-[#B794F4]',
+    bg: 'bg-[#9F7AEA]/15',
+    border: 'border-[#9F7AEA]/40',
+    hex: '#9F7AEA',
   },
 };
 
-export const TRUCK_COLORS = ['#0F5C4A', '#1D4ED8', '#C2410C', '#7E22CE', '#0369A1', '#BE123C'];
+export const TRUCK_COLORS = ['#2CD9FF', '#0075FF', '#F6AD55', '#9F7AEA', '#01B574', '#F5365C'];
 
 export function formatTimeWib(iso: string | null | undefined): string {
   if (!iso) return 'Belum ada data';

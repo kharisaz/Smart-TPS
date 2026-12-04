@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { CircleMarker, MapContainer, Popup, TileLayer } from 'react-leaflet';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet';
 import {
   Area,
   AreaChart,
@@ -14,13 +14,17 @@ import {
   AlertTriangle,
   BatteryLow,
   BatteryMedium,
+  BellRing,
   Clock,
   MessageSquareWarning,
+  Gauge,
   Radio,
   ShieldAlert,
   Thermometer,
+  Trash2,
   WifiOff,
   X,
+  type LucideIcon,
 } from 'lucide-react';
 import { api } from '../api';
 import type { CitizenReport, OverviewResponse, TelemetryPoint, TpsNode } from '../types';
@@ -35,7 +39,51 @@ interface Props {
   onJumpToWarga: () => void;
 }
 
+function StatCard({
+  icon: Icon,
+  label,
+  value,
+  valueClass = 'text-white',
+  note,
+  className = '',
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string | number;
+  valueClass?: string;
+  note?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={`vui-card flex items-center justify-between gap-3 px-4 py-4 ${className}`}>
+      <div className="min-w-0">
+        <div className="text-xs leading-tight font-medium text-[#A0AEC0]">{label}</div>
+        <div className={`mt-1 text-[22px] font-bold leading-tight tabular-nums ${valueClass}`}>
+          {value}
+        </div>
+        <div className="mt-0.5 text-[11px] leading-snug text-[#A0AEC0]">{note}</div>
+      </div>
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[#0075FF] shadow-[0_4px_14px_rgba(0,117,255,0.45)]">
+        <Icon className="h-5 w-5 text-white" />
+      </div>
+    </div>
+  );
+}
+
 const KEDUNGKANDANG_CENTER: [number, number] = [-8.002, 112.654];
+
+// Kartu peta mengikuti tinggi panel di sebelahnya, jadi peta perlu menghitung ulang
+// ukurannya setiap kali kontainernya berubah.
+function MapAutoResize() {
+  const map = useMap();
+  useEffect(() => {
+    const el = map.getContainer();
+    const observer = new ResizeObserver(() => map.invalidateSize());
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [map]);
+  return null;
+}
 
 export function DashboardView({
   overview,
@@ -98,14 +146,14 @@ export function DashboardView({
     <div className="space-y-5">
       {/* Peringatan Khusus Gangguan Gateway LoRaWAN (Risiko #3) */}
       {overview?.summary.gateway_down ? (
-        <div className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-[#FCA5A5] bg-[#FEF2F2] px-4 py-3.5 text-sm text-[#991B1B]">
+        <div className="flex flex-wrap items-start justify-between gap-3 rounded-[20px] border border-[#E31A1A]/40 bg-[#E31A1A]/10 px-4 py-3.5 text-sm text-[#FF8E8E]">
           <div className="flex items-start gap-3">
-            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#DC2626]" />
+            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#FF6B6B]" />
             <div>
               <div className="font-semibold">
                 Dugaan Gangguan Jaringan Utama (Gateway LoRaWAN)
               </div>
-              <p className="mt-0.5 text-xs leading-relaxed text-[#7F1D1D]">
+              <p className="mt-0.5 text-xs leading-relaxed text-[#FFB4B4]">
                 Sebanyak {counts.offline} dari {overview.summary.total_tps} sensor terputus
                 bersamaan. Sistem membedakan kondisi ini dari kerusakan satu sensor. Mohon aktifkan
                 patroli pengangkutan manual cadangan sampai koneksi gateway pulih.
@@ -117,74 +165,60 @@ export function DashboardView({
 
       {/* Ringkasan Kondisi Operasional */}
       <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-5">
-        <div className="rounded-xl border border-[#DDE3E0] bg-white px-4 py-3.5">
-          <div className="text-xs font-medium text-[#4B5B56]">
-            TPS Penuh (≥{overview?.config.alarm_threshold_pct ?? 80}%)
-          </div>
-          <div className="mt-1.5 flex items-baseline justify-between">
-            <span className="text-2xl font-bold text-[#B91C1C] tabular-nums">{counts.critical}</span>
-            <span className="text-xs text-[#4B5B56]">perlu segera diangkut</span>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-[#DDE3E0] bg-white px-4 py-3.5">
-          <div className="text-xs font-medium text-[#4B5B56]">TPS Hampir Penuh</div>
-          <div className="mt-1.5 flex items-baseline justify-between">
-            <span className="text-2xl font-bold text-[#B45309] tabular-nums">{counts.warning}</span>
-            <span className="text-xs text-[#4B5B56]">Aman: {counts.safe} TPS</span>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-[#DDE3E0] bg-white px-4 py-3.5">
-          <div className="text-xs font-medium text-[#4B5B56]">Perlu Cek Sensor</div>
-          <div className="mt-1.5 flex items-baseline justify-between">
-            <span className="text-2xl font-bold text-[#475569] tabular-nums">
-              {counts.offline + counts.anomaly}
-            </span>
-            <span className="text-xs text-[#4B5B56]">
-              {counts.offline} terputus, {counts.anomaly} tak wajar
-            </span>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-[#DDE3E0] bg-white px-4 py-3.5">
-          <div className="text-xs font-medium text-[#4B5B56]">Rata-rata Kepenuhan</div>
-          <div className="mt-1.5 flex items-baseline justify-between">
-            <span className="text-2xl font-bold text-[#15201D] tabular-nums">
-              {overview?.summary.avg_fill_pct ?? 0}%
-            </span>
-            <span className="text-xs text-[#4B5B56] tabular-nums">
-              ~{overview?.summary.estimated_volume_m3 ?? 0} m³
-            </span>
-          </div>
-        </div>
-
-        <div className="col-span-2 rounded-xl border border-[#DDE3E0] bg-white px-4 py-3.5 lg:col-span-1">
-          <div className="text-xs font-medium text-[#4B5B56]">Peringatan &amp; Laporan</div>
-          <div className="mt-1.5 flex items-baseline justify-between">
-            <span className="text-2xl font-bold text-[#0F5C4A] tabular-nums">
-              {overview?.summary.active_alarm_count ?? 0}
-            </span>
+        <StatCard
+          icon={Trash2}
+          label={`TPS Penuh (≥${overview?.config.alarm_threshold_pct ?? 80}%)`}
+          value={counts.critical}
+          valueClass="text-[#FF6B6B]"
+          note="perlu segera diangkut"
+        />
+        <StatCard
+          icon={AlertTriangle}
+          label="TPS Hampir Penuh"
+          value={counts.warning}
+          valueClass="text-[#F6AD55]"
+          note={`Aman: ${counts.safe} TPS`}
+        />
+        <StatCard
+          icon={WifiOff}
+          label="Perlu Cek Sensor"
+          value={counts.offline + counts.anomaly}
+          valueClass="text-[#E2E8F0]"
+          note={`${counts.offline} terputus, ${counts.anomaly} tak wajar`}
+        />
+        <StatCard
+          icon={Gauge}
+          label="Rata-rata Kepenuhan"
+          value={`${overview?.summary.avg_fill_pct ?? 0}%`}
+          note={`~${overview?.summary.estimated_volume_m3 ?? 0} m³`}
+        />
+        <StatCard
+          className="col-span-2 lg:col-span-1"
+          icon={BellRing}
+          label="Peringatan & Laporan"
+          value={overview?.summary.active_alarm_count ?? 0}
+          valueClass="text-[#2CD9FF]"
+          note={
             <button
               type="button"
               onClick={onJumpToWarga}
-              className="text-xs font-medium text-[#0F5C4A] hover:underline"
+              className="font-medium text-[#2CD9FF] hover:underline"
             >
               {overview?.summary.pending_reports_count ?? 0} laporan baru
             </button>
-          </div>
-        </div>
+          }
+        />
       </div>
 
       {/* Peta GIS + Panel Detail */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        <div className="flex flex-col overflow-hidden rounded-xl border border-[#DDE3E0] bg-white xl:col-span-8">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DDE3E0] px-5 py-3.5">
+        <div className="flex flex-col overflow-hidden vui-card xl:col-span-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-3.5">
             <div>
-              <h2 className="text-[15px] font-semibold text-[#15201D]">
+              <h2 className="text-[17px] font-bold text-white">
                 Peta Kondisi 20 TPS Kecamatan Kedungkandang
               </h2>
-              <p className="mt-0.5 text-xs text-[#4B5B56]">
+              <p className="mt-0.5 text-xs text-[#A0AEC0]">
                 Pilih titik TPS pada peta untuk melihat detail sensor dan grafik perubahan 48 jam
               </p>
             </div>
@@ -203,10 +237,10 @@ export function DashboardView({
                   key={key}
                   type="button"
                   onClick={() => setStatusFilter(key)}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+                  className={`rounded-[12px] px-2.5 py-1 text-xs font-medium transition-colors ${
                     statusFilter === key
-                      ? 'bg-[#0F5C4A] text-white'
-                      : 'bg-[#F3F5F4] text-[#4B5B56] hover:bg-[#E6ECE9]'
+                      ? 'bg-[#0075FF] text-white'
+                      : 'bg-white/5 text-[#A0AEC0] hover:bg-white/15'
                   }`}
                 >
                   {label}
@@ -215,10 +249,10 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={() => setShowReportsLayer((v) => !v)}
-                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+                className={`inline-flex items-center gap-1 rounded-[12px] border px-2.5 py-1 text-xs font-medium transition-colors ${
                   showReportsLayer
-                    ? 'border-[#93C5FD] bg-[#EFF6FF] text-[#1D4ED8]'
-                    : 'border-[#DDE3E0] bg-white text-[#4B5B56]'
+                    ? 'border-[#0075FF]/40 bg-[#0075FF]/15 text-[#63B3ED]'
+                    : 'border-white/10 bg-white/5 text-[#A0AEC0]'
                 }`}
               >
                 <MessageSquareWarning className="h-3 w-3" />
@@ -227,13 +261,14 @@ export function DashboardView({
             </div>
           </div>
 
-          <div className="relative h-[480px] w-full">
+          <div className="relative min-h-[480px] w-full flex-1">
             <MapContainer
               center={KEDUNGKANDANG_CENTER}
               zoom={13}
-              className="h-full w-full"
+              className="absolute inset-0"
               scrollWheelZoom
             >
+              <MapAutoResize />
               <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -245,17 +280,17 @@ export function DashboardView({
                   center={[overview.depot.lat, overview.depot.lng]}
                   radius={9}
                   pathOptions={{
-                    color: '#0A4336',
-                    fillColor: '#0F5C4A',
+                    color: '#FFFFFF',
+                    fillColor: '#0075FF',
                     fillOpacity: 0.92,
                     weight: 2,
                   }}
                 >
                   <Popup>
                     <div className="text-xs leading-relaxed">
-                      <div className="font-semibold text-[#0F5C4A]">{overview.depot.name}</div>
-                      <div className="text-[#4B5B56]">{overview.depot.kelurahan}</div>
-                      <div className="mt-1 text-[11px] text-[#4B5B56]">
+                      <div className="font-semibold text-[#2CD9FF]">{overview.depot.name}</div>
+                      <div className="text-[#A0AEC0]">{overview.depot.kelurahan}</div>
+                      <div className="mt-1 text-[11px] text-[#A0AEC0]">
                         Tujuan akhir pengangkutan sampah Kota Malang
                       </div>
                     </div>
@@ -271,8 +306,8 @@ export function DashboardView({
                       center={[rep.lat!, rep.lng!]}
                       radius={7}
                       pathOptions={{
-                        color: '#1D4ED8',
-                        fillColor: '#60A5FA',
+                        color: '#0075FF',
+                        fillColor: '#2CD9FF',
                         fillOpacity: 0.9,
                         weight: 2,
                         dashArray: '3 2',
@@ -280,14 +315,14 @@ export function DashboardView({
                     >
                       <Popup>
                         <div className="min-w-[190px] text-xs leading-relaxed">
-                          <div className="font-semibold text-[#1D4ED8]">
+                          <div className="font-semibold text-[#63B3ED]">
                             Laporan Warga ({rep.ticket_no})
                           </div>
-                          <div className="text-[#15201D]">
+                          <div className="text-white">
                             {rep.category} — Kel. {rep.kelurahan}
                           </div>
-                          <p className="mt-1 text-[11px] text-[#4B5B56]">{rep.description}</p>
-                          <div className="mt-1.5 inline-block rounded bg-[#EFF6FF] px-2 py-0.5 text-[11px] font-medium text-[#1D4ED8]">
+                          <p className="mt-1 text-[11px] text-[#A0AEC0]">{rep.description}</p>
+                          <div className="mt-1.5 inline-block rounded bg-[#0075FF]/15 px-2 py-0.5 text-[11px] font-medium text-[#63B3ED]">
                             {rep.status}
                           </div>
                         </div>
@@ -306,7 +341,7 @@ export function DashboardView({
                     center={[tps.lat, tps.lng]}
                     radius={isSelected ? 12 : tps.status === 'critical' ? 10 : 8}
                     pathOptions={{
-                      color: isSelected ? '#15201D' : '#FFFFFF',
+                      color: isSelected ? '#2CD9FF' : '#FFFFFF',
                       weight: isSelected ? 3 : 2,
                       fillColor: meta.hex,
                       fillOpacity: 0.92,
@@ -318,27 +353,27 @@ export function DashboardView({
                     <Popup>
                       <div className="min-w-[195px] text-xs leading-relaxed">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-[#15201D]">{tps.name}</span>
-                          <span className="text-[11px] font-medium text-[#4B5B56] tabular-nums">
+                          <span className="font-semibold text-white">{tps.name}</span>
+                          <span className="text-[11px] font-medium text-[#A0AEC0] tabular-nums">
                             {tps.id}
                           </span>
                         </div>
-                        <div className="text-[#4B5B56]">Kel. {tps.kelurahan}</div>
-                        <div className="mt-2 grid grid-cols-2 gap-1.5 border-t border-[#E6ECE9] pt-2">
+                        <div className="text-[#A0AEC0]">Kel. {tps.kelurahan}</div>
+                        <div className="mt-2 grid grid-cols-2 gap-1.5 border-t border-white/10 pt-2">
                           <div>
-                            <span className="text-[#4B5B56]">Isi bak:</span>{' '}
+                            <span className="text-[#A0AEC0]">Isi bak:</span>{' '}
                             <strong className="tabular-nums">{tps.fill_pct}%</strong>
                           </div>
                           <div>
-                            <span className="text-[#4B5B56]">Jarak:</span>{' '}
+                            <span className="text-[#A0AEC0]">Jarak:</span>{' '}
                             <strong className="tabular-nums">{tps.distance_cm} cm</strong>
                           </div>
                           <div>
-                            <span className="text-[#4B5B56]">Baterai:</span>{' '}
+                            <span className="text-[#A0AEC0]">Baterai:</span>{' '}
                             <strong className="tabular-nums">{tps.battery_pct}%</strong>
                           </div>
                           <div>
-                            <span className="text-[#4B5B56]">Status:</span>{' '}
+                            <span className="text-[#A0AEC0]">Status:</span>{' '}
                             <strong>{meta.label}</strong>
                           </div>
                         </div>
@@ -350,41 +385,41 @@ export function DashboardView({
             </MapContainer>
 
             {/* Legenda Peta */}
-            <div className="pointer-events-auto absolute bottom-3 left-3 z-[400] flex flex-wrap items-center gap-3 rounded-lg border border-[#DDE3E0] bg-white/95 px-3 py-1.5 text-[11px] text-[#15201D] backdrop-blur-sm">
+            <div className="pointer-events-auto absolute bottom-3 left-3 z-[400] flex flex-wrap items-center gap-3 rounded-[12px] border border-white/10 bg-[#060B28]/90 px-3 py-1.5 text-[11px] text-white backdrop-blur-sm">
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#DC2626]" /> Penuh
+                <span className="h-2.5 w-2.5 rounded-full bg-[#F5365C]" /> Penuh
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#D97706]" /> Waspada
+                <span className="h-2.5 w-2.5 rounded-full bg-[#F6AD55]" /> Waspada
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#16A34A]" /> Aman
+                <span className="h-2.5 w-2.5 rounded-full bg-[#01B574]" /> Aman
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#64748B]" /> Terputus
+                <span className="h-2.5 w-2.5 rounded-full bg-[#718096]" /> Terputus
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#9333EA]" /> Anomali
+                <span className="h-2.5 w-2.5 rounded-full bg-[#9F7AEA]" /> Anomali
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full border border-[#1D4ED8] bg-[#60A5FA]" />{' '}
+                <span className="h-2.5 w-2.5 rounded-full border border-[#0075FF] bg-[#2CD9FF]" />{' '}
                 Laporan Warga
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#0F5C4A]" /> TPA Supit Urang
+                <span className="h-2.5 w-2.5 rounded-full bg-[#0075FF]" /> TPA Supit Urang
               </span>
             </div>
           </div>
         </div>
 
         {/* Panel Kanan: Detail TPS terpilih atau Daftar Peringatan */}
-        <div className="flex flex-col overflow-hidden rounded-xl border border-[#DDE3E0] bg-white xl:col-span-4">
+        <div className="flex flex-col overflow-hidden vui-card xl:col-span-4">
           {selectedNode ? (
             <div className="flex h-full flex-col">
-              <div className="flex items-start justify-between border-b border-[#DDE3E0] px-4 py-3.5">
+              <div className="flex items-start justify-between border-b border-white/10 px-4 py-3.5">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-sm font-semibold text-[#15201D]">{selectedNode.name}</h3>
+                    <h3 className="text-sm font-semibold text-white">{selectedNode.name}</h3>
                     <span
                       className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${
                         STATUS_META[selectedNode.status].bg
@@ -395,14 +430,14 @@ export function DashboardView({
                       {selectedNode.status_label}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-[#4B5B56]">
+                  <p className="mt-1 text-xs text-[#A0AEC0]">
                     Kel. {selectedNode.kelurahan} ({selectedNode.id})
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedId(null)}
-                  className="rounded-lg p-1 text-[#4B5B56] hover:bg-[#F3F5F4]"
+                  className="rounded-[12px] p-1 text-[#A0AEC0] hover:bg-white/10"
                   aria-label="Tutup detail TPS"
                 >
                   <X className="h-4 w-4" />
@@ -411,57 +446,57 @@ export function DashboardView({
 
               <div className="flex-1 space-y-4 overflow-y-auto p-4">
                 {selectedNode.anomaly_reason ? (
-                  <div className="rounded-lg border border-[#D8B4FE] bg-[#F3E8FF] px-3 py-2.5 text-xs leading-relaxed text-[#6B21A8]">
+                  <div className="rounded-[12px] border border-[#9F7AEA]/40 bg-[#9F7AEA]/15 px-3 py-2.5 text-xs leading-relaxed text-[#B794F4]">
                     <strong>Pembacaan tidak wajar:</strong> {selectedNode.anomaly_reason}. Titik ini
                     dikecualikan otomatis dari rute truk sampai sensor diperiksa.
                   </div>
                 ) : null}
 
                 <div className="grid grid-cols-2 gap-2.5">
-                  <div className="rounded-lg bg-[#F3F5F4] p-3">
-                    <div className="text-[11px] text-[#4B5B56]">Kepenuhan Bak</div>
-                    <div className="mt-0.5 text-lg font-bold text-[#15201D] tabular-nums">
+                  <div className="rounded-[12px] bg-white/5 p-3">
+                    <div className="text-[11px] text-[#A0AEC0]">Kepenuhan Bak</div>
+                    <div className="mt-0.5 text-lg font-bold text-white tabular-nums">
                       {selectedNode.fill_pct}%
                     </div>
-                    <div className="text-[11px] text-[#4B5B56] tabular-nums">
+                    <div className="text-[11px] text-[#A0AEC0] tabular-nums">
                       {selectedNode.volume_m3} dari {selectedNode.capacity_m3} m³
                     </div>
                   </div>
-                  <div className="rounded-lg bg-[#F3F5F4] p-3">
-                    <div className="text-[11px] text-[#4B5B56]">Jarak ke Sampah</div>
-                    <div className="mt-0.5 text-lg font-bold text-[#15201D] tabular-nums">
+                  <div className="rounded-[12px] bg-white/5 p-3">
+                    <div className="text-[11px] text-[#A0AEC0]">Jarak ke Sampah</div>
+                    <div className="mt-0.5 text-lg font-bold text-white tabular-nums">
                       {selectedNode.distance_cm} cm
                     </div>
-                    <div className="text-[11px] text-[#4B5B56] tabular-nums">
+                    <div className="text-[11px] text-[#A0AEC0] tabular-nums">
                       Tinggi bak {selectedNode.bin_height_cm} cm
                     </div>
                   </div>
-                  <div className="rounded-lg bg-[#F3F5F4] p-3">
-                    <div className="flex items-center gap-1 text-[11px] text-[#4B5B56]">
+                  <div className="rounded-[12px] bg-white/5 p-3">
+                    <div className="flex items-center gap-1 text-[11px] text-[#A0AEC0]">
                       {selectedNode.low_battery ? (
-                        <BatteryLow className="h-3.5 w-3.5 text-[#B91C1C]" />
+                        <BatteryLow className="h-3.5 w-3.5 text-[#FF6B6B]" />
                       ) : (
-                        <BatteryMedium className="h-3.5 w-3.5 text-[#0F5C4A]" />
+                        <BatteryMedium className="h-3.5 w-3.5 text-[#2CD9FF]" />
                       )}
                       Daya Baterai Surya
                     </div>
                     <div
                       className={`mt-0.5 text-base font-semibold tabular-nums ${
-                        selectedNode.low_battery ? 'text-[#B91C1C]' : 'text-[#15201D]'
+                        selectedNode.low_battery ? 'text-[#FF6B6B]' : 'text-white'
                       }`}
                     >
                       {selectedNode.battery_pct}%
                     </div>
                   </div>
-                  <div className="rounded-lg bg-[#F3F5F4] p-3">
-                    <div className="flex items-center gap-1 text-[11px] text-[#4B5B56]">
-                      <Thermometer className="h-3.5 w-3.5 text-[#0F5C4A]" />
+                  <div className="rounded-[12px] bg-white/5 p-3">
+                    <div className="flex items-center gap-1 text-[11px] text-[#A0AEC0]">
+                      <Thermometer className="h-3.5 w-3.5 text-[#2CD9FF]" />
                       Suhu &amp; Sinyal Radio
                     </div>
-                    <div className="mt-0.5 text-base font-semibold text-[#15201D] tabular-nums">
+                    <div className="mt-0.5 text-base font-semibold text-white tabular-nums">
                       {selectedNode.temp_c}°C
                     </div>
-                    <div className="text-[11px] text-[#4B5B56] tabular-nums">
+                    <div className="text-[11px] text-[#A0AEC0] tabular-nums">
                       {selectedNode.rssi_dbm} dBm (SNR {selectedNode.snr_db})
                     </div>
                   </div>
@@ -469,31 +504,37 @@ export function DashboardView({
 
                 <div>
                   <div className="mb-2 flex items-center justify-between">
-                    <span className="text-xs font-semibold text-[#15201D]">
+                    <span className="text-xs font-semibold text-white">
                       Tren kepenuhan 48 jam terakhir
                     </span>
-                    <span className="text-[11px] text-[#4B5B56]">
+                    <span className="text-[11px] text-[#A0AEC0]">
                       {formatTimeWib(selectedNode.recorded_at)}
                     </span>
                   </div>
-                  <div className="h-[175px] w-full rounded-lg border border-[#DDE3E0] bg-[#FAFBFB] p-2">
+                  <div className="h-[175px] w-full rounded-[12px] border border-white/10 bg-white/[0.03] p-2">
                     {loadingHist ? (
-                      <div className="flex h-full items-center justify-center text-xs text-[#4B5B56]">
+                      <div className="flex h-full items-center justify-center text-xs text-[#A0AEC0]">
                         Memuat riwayat...
                       </div>
                     ) : (
                       <ResponsiveContainer width="100%" height="100%">
                         <AreaChart data={history}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#E6ECE9" />
+                          <defs>
+                            <linearGradient id="vuiFill" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="0%" stopColor="#0075FF" stopOpacity={0.65} />
+                              <stop offset="100%" stopColor="#0075FF" stopOpacity={0.02} />
+                            </linearGradient>
+                          </defs>
+                          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
                           <XAxis
                             dataKey="recorded_at"
                             tickFormatter={formatShortHour}
-                            tick={{ fontSize: 10, fill: '#4B5B56' }}
+                            tick={{ fontSize: 10, fill: '#A0AEC0' }}
                             minTickGap={26}
                           />
                           <YAxis
                             domain={[0, 100]}
-                            tick={{ fontSize: 10, fill: '#4B5B56' }}
+                            tick={{ fontSize: 10, fill: '#A0AEC0' }}
                             unit="%"
                             width={34}
                           />
@@ -503,15 +544,15 @@ export function DashboardView({
                           />
                           <ReferenceLine
                             y={selectedNode.alarm_threshold_pct}
-                            stroke="#DC2626"
+                            stroke="#F5365C"
                             strokeDasharray="4 4"
                           />
                           <Area
                             type="monotone"
                             dataKey="fill_pct"
-                            stroke="#0F5C4A"
-                            fill="#0F5C4A"
-                            fillOpacity={0.14}
+                            stroke="#2CD9FF"
+                            fill="url(#vuiFill)"
+                            fillOpacity={1}
                             strokeWidth={2}
                           />
                         </AreaChart>
@@ -520,7 +561,7 @@ export function DashboardView({
                   </div>
                 </div>
 
-                <div className="space-y-1 rounded-lg border border-[#DDE3E0] bg-[#FAFBFB] px-3 py-2.5 text-[11px] leading-relaxed text-[#4B5B56]">
+                <div className="space-y-1 rounded-[12px] border border-white/10 bg-white/[0.03] px-3 py-2.5 text-[11px] leading-relaxed text-[#A0AEC0]">
                   <div>
                     <strong>Alamat:</strong> {selectedNode.address}
                   </div>
@@ -535,10 +576,10 @@ export function DashboardView({
             </div>
           ) : (
             <div className="flex h-full flex-col">
-              <div className="flex items-center justify-between border-b border-[#DDE3E0] px-4 py-3.5">
+              <div className="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
                 <div>
-                  <h3 className="text-sm font-semibold text-[#15201D]">Peringatan Perlu Tindakan</h3>
-                  <p className="mt-0.5 text-xs text-[#4B5B56]">
+                  <h3 className="text-sm font-semibold text-white">Peringatan Perlu Tindakan</h3>
+                  <p className="mt-0.5 text-xs text-[#A0AEC0]">
                     Otomatis saat bak ≥{overview?.config.alarm_threshold_pct ?? 80}%, terputus &gt;
                     {overview?.config.offline_hours ?? 3} jam, atau baterai lemah
                   </p>
@@ -546,15 +587,15 @@ export function DashboardView({
                 <button
                   type="button"
                   onClick={onJumpToVrp}
-                  className="shrink-0 rounded-lg bg-[#0F5C4A] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#0A4336]"
+                  className="shrink-0 rounded-[12px] bg-[#0075FF] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#0060D1]"
                 >
                   Susun Rute
                 </button>
               </div>
 
-              <div className="flex-1 divide-y divide-[#EDF1EF] overflow-y-auto">
+              <div className="flex-1 divide-y divide-white/10 overflow-y-auto">
                 {(overview?.active_alarms ?? []).length === 0 ? (
-                  <div className="p-6 text-center text-xs text-[#4B5B56]">
+                  <div className="p-6 text-center text-xs text-[#A0AEC0]">
                     Seluruh 20 TPS dalam kondisi aman dan terpantau aktif.
                   </div>
                 ) : (
@@ -563,30 +604,30 @@ export function DashboardView({
                       key={al.id}
                       type="button"
                       onClick={() => setSelectedId(al.tps_id)}
-                      className="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F8FAF9]"
+                      className="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-white/5"
                     >
                       <div className="mt-0.5">
                         {al.alarm_type === 'FULL_THRESHOLD' ? (
-                          <AlertTriangle className="h-4 w-4 text-[#B91C1C]" />
+                          <AlertTriangle className="h-4 w-4 text-[#FF6B6B]" />
                         ) : al.alarm_type === 'OFFLINE' ? (
-                          <WifiOff className="h-4 w-4 text-[#475569]" />
+                          <WifiOff className="h-4 w-4 text-[#A0AEC0]" />
                         ) : al.alarm_type === 'LOW_BATTERY' ? (
-                          <BatteryLow className="h-4 w-4 text-[#B45309]" />
+                          <BatteryLow className="h-4 w-4 text-[#F6AD55]" />
                         ) : (
-                          <Radio className="h-4 w-4 text-[#7E22CE]" />
+                          <Radio className="h-4 w-4 text-[#B794F4]" />
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="truncate text-xs font-semibold text-[#15201D]">
+                          <span className="truncate text-xs font-semibold text-white">
                             {al.tps_name}
                           </span>
-                          <span className="shrink-0 text-[11px] font-medium text-[#4B5B56] tabular-nums">
+                          <span className="shrink-0 text-[11px] font-medium text-[#A0AEC0] tabular-nums">
                             {al.tps_id}
                           </span>
                         </div>
-                        <p className="mt-0.5 text-xs leading-relaxed text-[#4B5B56]">{al.message}</p>
-                        <div className="mt-1 flex items-center gap-1 text-[11px] text-[#6B7B76]">
+                        <p className="mt-0.5 text-xs leading-relaxed text-[#A0AEC0]">{al.message}</p>
+                        <div className="mt-1 flex items-center gap-1 text-[11px] text-[#718096]">
                           <Clock className="h-3 w-3" /> Kel. {al.kelurahan}
                         </div>
                       </div>
@@ -600,13 +641,13 @@ export function DashboardView({
       </div>
 
       {/* Tabel Daftar 20 TPS */}
-      <div className="overflow-hidden rounded-xl border border-[#DDE3E0] bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DDE3E0] px-5 py-3.5">
+      <div className="overflow-hidden vui-card">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-5 py-3.5">
           <div>
-            <h3 className="text-[15px] font-semibold text-[#15201D]">
+            <h3 className="text-[17px] font-bold text-white">
               Daftar 20 TPS Wilayah Pilot Kedungkandang
             </h3>
-            <p className="mt-0.5 text-xs text-[#4B5B56]">
+            <p className="mt-0.5 text-xs text-[#A0AEC0]">
               Terdiri dari 10 TPS eksisting hasil pemetaan Malang dan 10 titik perluasan pada
               kelurahan prioritas
             </p>
@@ -614,7 +655,7 @@ export function DashboardView({
           <button
             type="button"
             onClick={onRefresh}
-            className="rounded-lg border border-[#DDE3E0] bg-white px-3 py-1.5 text-xs font-medium text-[#15201D] hover:bg-[#F3F5F4]"
+            className="rounded-[12px] border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/10"
           >
             Segarkan data
           </button>
@@ -622,7 +663,7 @@ export function DashboardView({
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-[13px]">
-            <thead className="border-b border-[#DDE3E0] bg-[#F8FAF9] text-xs text-[#4B5B56]">
+            <thead className="border-b border-white/10 text-[10px] uppercase tracking-wider text-[#A0AEC0]">
               <tr>
                 <th className="px-5 py-3 font-semibold">Nama TPS</th>
                 <th className="px-3 py-3 font-semibold">Kelurahan</th>
@@ -633,22 +674,22 @@ export function DashboardView({
                 <th className="px-3 py-3 font-semibold">Pembaruan Terakhir</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EDF1EF]">
+            <tbody className="divide-y divide-white/10">
               {filteredNodes.map((n) => {
                 const meta = STATUS_META[n.status];
                 return (
                   <tr
                     key={n.id}
                     onClick={() => setSelectedId(n.id)}
-                    className={`cursor-pointer transition-colors hover:bg-[#F8FAF9] ${
-                      selectedId === n.id ? 'bg-[#EDF7F4]' : ''
+                    className={`cursor-pointer transition-colors hover:bg-white/5 ${
+                      selectedId === n.id ? 'bg-[#0075FF]/15' : ''
                     }`}
                   >
                     <td className="px-5 py-3">
-                      <div className="font-semibold text-[#15201D]">{n.name}</div>
-                      <div className="text-[11px] text-[#4B5B56]">{n.id}</div>
+                      <div className="font-semibold text-white">{n.name}</div>
+                      <div className="text-[11px] text-[#A0AEC0]">{n.id}</div>
                     </td>
-                    <td className="px-3 py-3 text-[#15201D]">{n.kelurahan}</td>
+                    <td className="px-3 py-3 text-white">{n.kelurahan}</td>
                     <td className="px-3 py-3">
                       <span
                         className={`inline-block rounded-md border px-2 py-0.5 text-[11px] font-medium ${meta.bg} ${meta.color} ${meta.border}`}
@@ -658,7 +699,7 @@ export function DashboardView({
                     </td>
                     <td className="px-3 py-3 tabular-nums">
                       <div className="flex items-center gap-2.5">
-                        <div className="h-2 w-16 overflow-hidden rounded-full bg-[#E6ECE9]">
+                        <div className="h-2 w-16 overflow-hidden rounded-full bg-white/10">
                           <div
                             className="h-full rounded-full"
                             style={{
@@ -667,16 +708,16 @@ export function DashboardView({
                             }}
                           />
                         </div>
-                        <span className="font-semibold text-[#15201D]">{n.fill_pct}%</span>
+                        <span className="font-semibold text-white">{n.fill_pct}%</span>
                       </div>
                     </td>
-                    <td className="px-3 py-3 tabular-nums text-[#15201D]">{n.distance_cm} cm</td>
+                    <td className="px-3 py-3 tabular-nums text-white">{n.distance_cm} cm</td>
                     <td className="px-3 py-3 tabular-nums">
-                      <span className={n.low_battery ? 'font-semibold text-[#B91C1C]' : 'text-[#15201D]'}>
+                      <span className={n.low_battery ? 'font-semibold text-[#FF6B6B]' : 'text-white'}>
                         {n.battery_pct}%
                       </span>
                     </td>
-                    <td className="px-3 py-3 text-xs text-[#4B5B56] tabular-nums">
+                    <td className="px-3 py-3 text-xs text-[#A0AEC0] tabular-nums">
                       {formatTimeWib(n.recorded_at)}
                     </td>
                   </tr>
