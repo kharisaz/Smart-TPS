@@ -194,22 +194,22 @@ export function WargaView({ role, onReportChanged }: Props) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[26px] bg-[#F5F7F4] px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 vui-card px-5 py-4">
         <div>
-          <h2 className="text-base font-extrabold text-[#0F2A1D]">
+          <h2 className="text-base font-extrabold text-white">
             Layanan Pelaporan Warga Kecamatan Kedungkandang
           </h2>
-          <p className="mt-0.5 text-xs text-[#526658]">
+          <p className="mt-0.5 text-xs text-vui-gray">
             Laporkan TPS meluber atau tumpukan sampah liar di lingkungan Anda. Identitas pelapor
             dilindungi sesuai UU No. 27 Tahun 2022 (UU PDP).
           </p>
         </div>
-        <div className="inline-flex rounded-full bg-white p-1 shadow-2xs">
+        <div className="inline-flex rounded-[15px] border border-white/15 bg-vui-navy-deep/60 p-1">
           <button
             type="button"
             onClick={() => setSubTab('form')}
             className={`rounded-full px-4 py-2 text-xs font-bold transition-colors ${
-              subTab === 'form' ? 'bg-[#0F2A1D] text-white' : 'text-[#526658] hover:text-[#0F2A1D]'
+              subTab === 'form' ? 'bg-vui-blue text-white' : 'text-vui-gray hover:text-white'
             }`}
           >
             Buat Laporan Baru
@@ -218,7 +218,7 @@ export function WargaView({ role, onReportChanged }: Props) {
             type="button"
             onClick={() => setSubTab('track')}
             className={`rounded-full px-4 py-2 text-xs font-bold transition-colors ${
-              subTab === 'track' ? 'bg-[#0F2A1D] text-white' : 'text-[#526658] hover:text-[#0F2A1D]'
+              subTab === 'track' ? 'bg-vui-blue text-white' : 'text-vui-gray hover:text-white'
             }`}
           >
             Lacak Status Tiket
@@ -229,25 +229,26 @@ export function WargaView({ role, onReportChanged }: Props) {
       {subTab === 'form' ? (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           {/* Map Location Picker */}
-          <div className="overflow-hidden rounded-[26px] border border-[#E5ECE4] bg-white lg:col-span-5">
-            <div className="flex items-center justify-between border-b border-[#ECF1EA] px-5 py-3.5">
+          <div className="overflow-hidden vui-card lg:col-span-5">
+            <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
               <div>
-                <div className="text-sm font-bold text-[#0F2A1D]">1. Tandai Lokasi di Peta</div>
-                <div className="mt-0.5 text-xs text-[#6B9071]">
+                <div className="text-sm font-bold text-white">1. Tandai Lokasi di Peta</div>
+                <div className="mt-0.5 text-xs text-vui-gray">
                   Klik titik tumpukan sampah pada peta Kedungkandang
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleLocateMe}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#E3EED4] px-3 py-1.5 text-xs font-bold text-[#0F2A1D] hover:bg-[#AEC3B0]/60"
+                className="inline-flex items-center gap-1.5 rounded-full bg-vui-blue/15 px-3 py-1.5 text-xs font-bold text-white hover:bg-vui-blue/25"
               >
-                <Uicon name="navigation" className="text-xs text-[#375534]" /> GPS Saya
+                <Uicon name="navigation" className="text-xs text-vui-cyan" /> GPS Saya
               </button>
             </div>
             <div className="h-[360px] w-full">
               <MapContainer center={[lat, lng]} zoom={13} className="h-full w-full" scrollWheelZoom>
                 <TileLayer
+                  className="vui-dark-tiles"
                   attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                   url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                 />
@@ -264,16 +265,16 @@ export function WargaView({ role, onReportChanged }: Props) {
                   radius={11}
                   pathOptions={{
                     color: '#FFFFFF',
-                    fillColor: '#EF4444',
+                    fillColor: '#F5365C',
                     fillOpacity: 0.95,
                     weight: 3,
                   }}
                 />
               </MapContainer>
             </div>
-            <div className="flex items-center justify-between border-t border-[#ECF1EA] bg-[#F5F7F4] px-5 py-3 text-xs text-[#526658]">
+            <div className="flex items-center justify-between border-t border-white/10 bg-white/5 px-5 py-3 text-xs text-vui-gray">
               <span>Koordinat terpilih:</span>
-              <strong className="font-mono text-[#0F2A1D] tabular-nums">
+              <strong className="font-mono text-white tabular-nums">
                 {lat}, {lng}
               </strong>
             </div>
@@ -282,21 +283,21 @@ export function WargaView({ role, onReportChanged }: Props) {
           {/* Citizen Report Form */}
           <form
             onSubmit={handleSubmit}
-            className="space-y-4 rounded-[26px] bg-[#F5F7F4] p-5 lg:col-span-7"
+            className="space-y-4 vui-card p-5 lg:col-span-7"
           >
-            <div className="text-sm font-bold text-[#0F2A1D]">2. Isi Keterangan Laporan</div>
+            <div className="text-sm font-bold text-white">2. Isi Keterangan Laporan</div>
 
             {submitResult ? (
               <div
                 role="status"
                 aria-live="polite"
-                className="space-y-2 rounded-2xl border border-[#AEC3B0] bg-[#E3EED4] p-4 text-xs text-[#0F2A1D]"
+                className="space-y-2 rounded-2xl border border-vui-blue/40 bg-vui-blue/15 p-4 text-xs text-white"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 font-bold">
                   <span className="flex items-center gap-2">
-                    <Uicon name="check-circle" variant="sr" className="text-base text-[#375534]" />
+                    <Uicon name="check-circle" variant="sr" className="text-base text-vui-cyan" />
                     Laporan diterima! Nomor tiket:
-                    <span className="rounded-lg bg-white px-2.5 py-1 font-mono text-[#0F2A1D]">
+                    <span className="rounded-lg bg-white/5 px-2.5 py-1 font-mono text-white">
                       {submitResult.ticket_no}
                     </span>
                   </span>
@@ -307,15 +308,15 @@ export function WargaView({ role, onReportChanged }: Props) {
                       setCopiedTicket(true);
                       setTimeout(() => setCopiedTicket(false), 2000);
                     }}
-                    className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#375534] hover:bg-[#0F2A1D] hover:text-white"
+                    className="inline-flex items-center gap-1 rounded-full bg-white/5 px-3 py-1 text-[11px] font-bold text-vui-cyan hover:bg-vui-blue-dark hover:text-white"
                   >
                     <Uicon name="copy" className="text-[11px]" />
                     {copiedTicket ? 'Tersalin!' : 'Salin Tiket'}
                   </button>
                 </div>
-                <p className="text-[#375534]">{submitResult.privacy_notice}</p>
+                <p className="text-vui-cyan">{submitResult.privacy_notice}</p>
                 {submitResult.is_duplicate && submitResult.duplicate_of ? (
-                  <p className="font-semibold text-[#92400E]">
+                  <p className="font-semibold text-vui-orange">
                     Catatan: sudah ada laporan serupa di sekitar lokasi ini (
                     {submitResult.duplicate_of}) dalam 24 jam terakhir. Admin DLH akan menggabungkan
                     penanganannya.
@@ -325,18 +326,18 @@ export function WargaView({ role, onReportChanged }: Props) {
             ) : null}
 
             {formError ? (
-              <div className="rounded-2xl border border-[#FCA5A5] bg-[#FEE2E2] px-4 py-2.5 text-xs font-medium text-[#B91C1C]">
+              <div className="rounded-2xl border border-vui-red/40 bg-vui-red/15 px-4 py-2.5 text-xs font-medium text-[#FF6B6B]">
                 {formError}
               </div>
             ) : null}
 
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <label className="block text-xs">
-                <span className="mb-1.5 block font-semibold text-[#0F2A1D]">Kelurahan</span>
+                <span className="mb-1.5 block font-semibold text-white">Kelurahan</span>
                 <select
                   value={kelurahan}
                   onChange={(e) => setKelurahan(e.target.value)}
-                  className="w-full rounded-2xl border border-[#DCE5DC] bg-white px-3.5 py-2.5 text-xs font-medium text-[#0F2A1D]"
+                  className="w-full rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs font-medium text-white"
                 >
                   {KELURAHAN_LIST.map((k) => (
                     <option key={k} value={k}>
@@ -347,11 +348,11 @@ export function WargaView({ role, onReportChanged }: Props) {
               </label>
 
               <label className="block text-xs">
-                <span className="mb-1.5 block font-semibold text-[#0F2A1D]">Jenis keluhan</span>
+                <span className="mb-1.5 block font-semibold text-white">Jenis keluhan</span>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full rounded-2xl border border-[#DCE5DC] bg-white px-3.5 py-2.5 text-xs font-medium text-[#0F2A1D]"
+                  className="w-full rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs font-medium text-white"
                 >
                   <option value="TPS Meluber">TPS Meluber</option>
                   <option value="Sampah Liar (Illegal Dumping)">Tumpukan Sampah Liar</option>
@@ -362,13 +363,13 @@ export function WargaView({ role, onReportChanged }: Props) {
             </div>
 
             <label className="block text-xs">
-              <span className="mb-1.5 block font-semibold text-[#0F2A1D]">Keterangan kondisi</span>
+              <span className="mb-1.5 block font-semibold text-white">Keterangan kondisi</span>
               <textarea
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Contoh: Sampah di depan pintu masuk TPS meluber hingga ke bahu jalan sejak pagi..."
-                className="w-full rounded-2xl border border-[#DCE5DC] bg-white px-3.5 py-2.5 text-xs leading-relaxed text-[#0F2A1D]"
+                className="w-full rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs leading-relaxed text-white"
                 required
               />
             </label>
@@ -376,16 +377,16 @@ export function WargaView({ role, onReportChanged }: Props) {
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <div className="text-xs">
                 <label className="block">
-                  <span className="mb-1.5 block font-semibold text-[#0F2A1D]">
+                  <span className="mb-1.5 block font-semibold text-white">
                     Foto lokasi (opsional, maks. 5 MB)
                   </span>
-                  <div className="flex items-center gap-2 rounded-2xl border border-dashed border-[#AEC3B0] bg-white px-3.5 py-2.5">
-                    <Uicon name="upload" className="text-sm text-[#375534]" />
+                  <div className="flex items-center gap-2 rounded-2xl border border-dashed border-vui-blue/40 bg-white/5 px-3.5 py-2.5">
+                    <Uicon name="upload" className="text-sm text-vui-cyan" />
                     <input
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
                       onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
-                      className="w-full text-[11px] text-[#526658]"
+                      className="w-full text-[11px] text-vui-gray"
                     />
                   </div>
                 </label>
@@ -394,25 +395,25 @@ export function WargaView({ role, onReportChanged }: Props) {
                     <img
                       src={photoPreview}
                       alt="Pratinjau foto laporan"
-                      className="h-12 w-16 rounded-xl border border-[#DCE5DC] object-cover"
+                      className="h-12 w-16 rounded-xl border border-white/10 object-cover"
                     />
                     <button
                       type="button"
                       onClick={() => setPhoto(null)}
-                      className="text-[11px] font-semibold text-[#B91C1C] hover:underline"
+                      className="text-[11px] font-semibold text-[#FF6B6B] hover:underline"
                     >
                       Hapus foto
                     </button>
                   </div>
                 ) : (
-                  <span className="mt-1 block text-[11px] text-[#9A5B04]">
+                  <span className="mt-1 block text-[11px] text-vui-orange">
                     Mohon tidak memotret wajah orang atau pelat nomor kendaraan.
                   </span>
                 )}
               </div>
 
               <label className="block text-xs">
-                <span className="mb-1.5 block font-semibold text-[#0F2A1D]">
+                <span className="mb-1.5 block font-semibold text-white">
                   Nomor WhatsApp (opsional)
                 </span>
                 <input
@@ -421,20 +422,20 @@ export function WargaView({ role, onReportChanged }: Props) {
                   value={contact}
                   onChange={(e) => setContact(e.target.value)}
                   placeholder="Boleh dikosongkan"
-                  className="w-full rounded-2xl border border-[#DCE5DC] bg-white px-3.5 py-2.5 text-xs text-[#0F2A1D]"
+                  className="w-full rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs text-white"
                 />
-                <span className="mt-1 block text-[11px] text-[#6B9071]">
+                <span className="mt-1 block text-[11px] text-vui-gray">
                   Disamarkan otomatis &amp; dihapus 90 hari setelah tiket selesai.
                 </span>
               </label>
             </div>
 
-            <div className="rounded-2xl border border-[#AEC3B0] bg-[#E3EED4]/75 p-4 text-xs text-[#0F2A1D]">
-              <div className="flex items-center gap-2 font-bold text-[#375534]">
+            <div className="rounded-2xl border border-vui-blue/40 bg-vui-blue/15 p-4 text-xs text-white">
+              <div className="flex items-center gap-2 font-bold text-vui-cyan">
                 <Uicon name="shield-check" variant="sr" className="text-sm" />
                 Jaminan Privasi Pelapor (UU PDP No. 27/2022)
               </div>
-              <p className="mt-1 text-[11px] leading-relaxed text-[#1D3D2B]">
+              <p className="mt-1 text-[11px] leading-relaxed text-white">
                 Data laporan dikelola oleh DLH Kota Malang hanya untuk keperluan penanganan sampah,
                 tidak dipublikasikan ke warga lain, dan tidak masuk dalam ekspor Satu Data.
               </p>
@@ -443,7 +444,7 @@ export function WargaView({ role, onReportChanged }: Props) {
                   type="checkbox"
                   checked={hasConsent}
                   onChange={(e) => setHasConsent(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-[#375534]"
+                  className="mt-0.5 h-4 w-4 accent-vui-blue"
                 />
                 <span>Saya setuju laporan ini diproses oleh DLH Kota Malang.</span>
               </label>
@@ -451,20 +452,20 @@ export function WargaView({ role, onReportChanged }: Props) {
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <label className="flex items-center gap-2 text-xs">
-                <span className="font-semibold text-[#526658]">Verifikasi: 3 + 4 =</span>
+                <span className="font-semibold text-vui-gray">Verifikasi: 3 + 4 =</span>
                 <input
                   type="text"
                   inputMode="numeric"
                   value={captchaAns}
                   onChange={(e) => setCaptchaAns(e.target.value)}
                   placeholder="?"
-                  className="w-16 rounded-full border border-[#DCE5DC] bg-white px-3 py-2 text-center text-xs font-bold tabular-nums"
+                  className="w-16 rounded-full border border-white/10 bg-white/5 px-3 py-2 text-center text-xs font-bold tabular-nums"
                 />
               </label>
               <button
                 type="submit"
                 disabled={submitting}
-                className="min-h-[44px] rounded-full bg-[#0F2A1D] px-6 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#375534] disabled:opacity-60"
+                className="min-h-[44px] rounded-[12px] bg-vui-blue px-6 py-2.5 text-xs font-bold text-white transition-colors hover:bg-vui-blue-dark disabled:opacity-60"
               >
                 {submitting ? 'Mengirim...' : 'Kirim Laporan'}
               </button>
@@ -472,7 +473,7 @@ export function WargaView({ role, onReportChanged }: Props) {
           </form>
         </div>
       ) : (
-        <div className="rounded-[26px] bg-[#F5F7F4] p-5">
+        <div className="vui-card p-5">
           <form onSubmit={handleTrack} className="flex flex-wrap items-center gap-2.5">
             <label htmlFor="track-ticket-input" className="sr-only">
               Nomor tiket laporan warga
@@ -483,30 +484,30 @@ export function WargaView({ role, onReportChanged }: Props) {
               value={trackInput}
               onChange={(e) => setTrackInput(e.target.value)}
               placeholder="Masukkan nomor tiket (contoh: TKT-2026-0001)"
-              className="w-full max-w-sm rounded-full border border-[#DCE5DC] bg-white px-4 py-2.5 font-mono text-xs text-[#0F2A1D]"
+              className="w-full max-w-sm rounded-full border border-white/10 bg-white/5 px-4 py-2.5 font-mono text-xs text-white"
             />
             <button
               type="submit"
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#0F2A1D] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#375534]"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-[12px] bg-vui-blue px-5 py-2.5 text-xs font-bold text-white hover:bg-vui-blue-dark"
             >
-              <Uicon name="search" className="text-xs text-[#E3EED4]" /> Cek Status Tiket
+              <Uicon name="search" className="text-xs text-white/85" /> Cek Status Tiket
             </button>
           </form>
 
           {trackError ? (
-            <div className="mt-3 rounded-2xl border border-[#FCA5A5] bg-[#FEE2E2] px-4 py-2.5 text-xs text-[#B91C1C]">
+            <div className="mt-3 rounded-2xl border border-vui-red/40 bg-vui-red/15 px-4 py-2.5 text-xs text-[#FF6B6B]">
               {trackError}
             </div>
           ) : null}
 
           {tracked ? (
-            <div className="mt-4 rounded-2xl border border-[#E5ECE4] bg-white p-5 text-xs leading-relaxed">
+            <div className="mt-4 rounded-2xl border border-white/10 bg-white/5 p-5 text-xs leading-relaxed">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="font-bold text-[#0F2A1D]">
+                <div className="font-bold text-white">
                   <span className="font-mono">{tracked.ticket_no}</span> — {tracked.category} (Kel.{' '}
                   {tracked.kelurahan})
                 </div>
-                <span className="rounded-full bg-[#E3EED4] px-3 py-1 font-bold text-[#375534]">
+                <span className="rounded-full bg-vui-blue/15 px-3 py-1 font-bold text-vui-cyan">
                   {tracked.status}
                 </span>
               </div>
@@ -519,12 +520,12 @@ export function WargaView({ role, onReportChanged }: Props) {
                     <div key={label} className="space-y-1.5">
                       <div
                         className={`h-2 rounded-full ${
-                          active ? 'bg-[#375534]' : 'bg-[#ECF1EA]'
+                          active ? 'bg-vui-blue' : 'bg-white/10'
                         }`}
                       />
                       <div
                         className={`text-[11px] font-semibold ${
-                          active ? 'text-[#0F2A1D]' : 'text-[#6B9071]'
+                          active ? 'text-white' : 'text-vui-gray'
                         }`}
                       >
                         {idx + 1}. {label}
@@ -534,7 +535,7 @@ export function WargaView({ role, onReportChanged }: Props) {
                 })}
               </div>
 
-              <p className="mt-3 text-[#0F2A1D]">{tracked.description}</p>
+              <p className="mt-3 text-white">{tracked.description}</p>
               {tracked.photo_filename ? (
                 <div className="mt-3">
                   <a
@@ -546,18 +547,18 @@ export function WargaView({ role, onReportChanged }: Props) {
                     <img
                       src={`/uploads/${tracked.photo_filename}`}
                       alt={`Foto laporan ${tracked.ticket_no}`}
-                      className="h-36 w-52 rounded-2xl border border-[#DCE5DC] object-cover"
+                      className="h-36 w-52 rounded-2xl border border-white/10 object-cover"
                     />
                   </a>
                 </div>
               ) : null}
               {tracked.admin_note ? (
-                <div className="mt-3 rounded-2xl bg-[#F5F7F4] p-3.5 text-[#526658]">
-                  <strong className="text-[#0F2A1D]">Tindak lanjut DLH:</strong>{' '}
+                <div className="mt-3 rounded-2xl bg-white/5 p-3.5 text-vui-gray">
+                  <strong className="text-white">Tindak lanjut DLH:</strong>{' '}
                   {tracked.admin_note}
                 </div>
               ) : null}
-              <div className="mt-2.5 text-[11px] text-[#6B9071]">
+              <div className="mt-2.5 text-[11px] text-vui-gray">
                 Dilaporkan: {formatTimeWib(tracked.created_at)} · Pembaruan terakhir:{' '}
                 {formatTimeWib(tracked.updated_at)}
               </div>
@@ -568,17 +569,17 @@ export function WargaView({ role, onReportChanged }: Props) {
 
       {/* Admin Verification Queue */}
       {role === 'admin' ? (
-        <div className="overflow-hidden rounded-[26px] border border-[#E5ECE4] bg-white">
-          <div className="border-b border-[#ECF1EA] bg-[#F5F7F4] px-5 py-4">
-            <h3 className="text-[15px] font-bold text-[#0F2A1D]">
+        <div className="overflow-hidden vui-card">
+          <div className="border-b border-white/10 bg-white/5 px-5 py-4">
+            <h3 className="text-[15px] font-bold text-white">
               Daftar Verifikasi Laporan Warga (Khusus Admin DLH)
             </h3>
-            <p className="mt-0.5 text-xs text-[#526658]">
+            <p className="mt-0.5 text-xs text-vui-gray">
               Laporan dalam radius 150 meter selama 24 jam otomatis ditandai sebagai potensi
               duplikat sebelum dijadwalkan ke petugas lapangan.
             </p>
           </div>
-          <div className="divide-y divide-[#F0F4EE]">
+          <div className="divide-y divide-white/5">
             {reports.map((r) => (
               <div
                 key={r.ticket_no}
@@ -595,26 +596,26 @@ export function WargaView({ role, onReportChanged }: Props) {
                       <img
                         src={`/uploads/${r.photo_filename}`}
                         alt={`Lampiran ${r.ticket_no}`}
-                        className="h-16 w-20 rounded-2xl border border-[#DCE5DC] object-cover"
+                        className="h-16 w-20 rounded-2xl border border-white/10 object-cover"
                       />
                     </a>
                   ) : null}
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono font-bold text-[#0F2A1D]">{r.ticket_no}</span>
-                      <span className="rounded-full bg-[#F5F7F4] px-2.5 py-0.5 text-[11px] font-semibold text-[#375534]">
+                      <span className="font-mono font-bold text-white">{r.ticket_no}</span>
+                      <span className="rounded-full bg-white/5 px-2.5 py-0.5 text-[11px] font-semibold text-vui-cyan">
                         {r.category}
                       </span>
-                      <span className="text-[#526658]">Kel. {r.kelurahan}</span>
+                      <span className="text-vui-gray">Kel. {r.kelurahan}</span>
                       {r.is_duplicate ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[11px] font-semibold text-[#B45309]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-vui-orange/15 px-2.5 py-0.5 text-[11px] font-semibold text-vui-orange">
                           <Uicon name="copy" className="text-[10px]" /> Potensi Duplikat (
                           {r.duplicate_of})
                         </span>
                       ) : null}
                     </div>
-                    <p className="mt-1 leading-relaxed text-[#0F2A1D]">{r.description}</p>
-                    <div className="mt-1 text-[11px] text-[#6B9071]">
+                    <p className="mt-1 leading-relaxed text-white">{r.description}</p>
+                    <div className="mt-1 text-[11px] text-vui-gray">
                       Kontak tersamar: {r.contact_masked ?? 'Anonim'} ·{' '}
                       {formatTimeWib(r.created_at)}
                       {r.admin_note ? ` · Catatan: ${r.admin_note}` : ''}
@@ -622,7 +623,7 @@ export function WargaView({ role, onReportChanged }: Props) {
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-[#F5F7F4] px-3 py-1 text-[11px] font-bold text-[#0F2A1D]">
+                  <span className="rounded-full bg-white/5 px-3 py-1 text-[11px] font-bold text-white">
                     {r.status}
                   </span>
                   {r.status === 'Menunggu Verifikasi' ? (
@@ -630,7 +631,7 @@ export function WargaView({ role, onReportChanged }: Props) {
                       type="button"
                       disabled={verifyingTicket === r.ticket_no}
                       onClick={() => handleVerify(r.ticket_no, 'Diverifikasi & Dijadwalkan')}
-                      className="rounded-full bg-[#0F2A1D] px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#375534]"
+                      className="rounded-[12px] bg-vui-blue px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-vui-blue-dark"
                     >
                       Verifikasi &amp; Jadwalkan
                     </button>
@@ -640,7 +641,7 @@ export function WargaView({ role, onReportChanged }: Props) {
                       type="button"
                       disabled={verifyingTicket === r.ticket_no}
                       onClick={() => handleVerify(r.ticket_no, 'Selesai Ditangani')}
-                      className="rounded-full border border-[#AEC3B0] bg-[#E3EED4] px-3.5 py-1.5 text-[11px] font-bold text-[#375534] hover:bg-[#AEC3B0]/60"
+                      className="rounded-full border border-vui-blue/40 bg-vui-blue/15 px-3.5 py-1.5 text-[11px] font-bold text-vui-cyan hover:bg-vui-blue/25"
                     >
                       Tandai Selesai
                     </button>

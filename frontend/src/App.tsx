@@ -104,16 +104,16 @@ export default function App() {
 
   return (
     <div className="min-h-screen p-2 sm:p-3.5 lg:p-5">
-      <div className="mx-auto flex min-h-[calc(100vh-2.5rem)] max-w-[1600px] flex-col overflow-hidden rounded-[28px] border border-white/80 bg-white shadow-[0_24px_70px_rgba(15,42,29,0.12)] lg:flex-row lg:rounded-[34px]">
-        {/* Left Slim Icon-Rail Sidebar (Reference Bento Style) */}
-        <aside className="flex shrink-0 items-center justify-between border-b border-[#ECF1EA] bg-white px-4 py-3 lg:w-[82px] lg:flex-col lg:border-r lg:border-b-0 lg:px-0 lg:py-6">
-          {/* Botanical Leaf Brand Emblem */}
+      <div className="mx-auto flex min-h-[calc(100vh-2.5rem)] max-w-[1600px] flex-col gap-3 lg:flex-row lg:gap-5">
+        {/* Sidebar navigasi (Vision UI glass) */}
+        <aside className="vui-sidebar flex shrink-0 items-center gap-3 px-3 py-3 lg:sticky lg:top-5 lg:h-[calc(100vh-2.5rem)] lg:w-[264px] lg:flex-col lg:items-stretch lg:gap-0 lg:px-4 lg:py-7">
+          {/* Emblem brand */}
           <button
             type="button"
             onClick={() => {
               if (ROLE_META[role].allowed.includes('dashboard')) setTab('dashboard');
             }}
-            className="flex items-center justify-center rounded-2xl transition-transform duration-200 hover:scale-105"
+            className="flex shrink-0 items-center justify-center rounded-2xl transition-transform duration-200 hover:scale-105 lg:mx-auto lg:mb-5"
             title="Smart-TPS DLH Kota Malang"
             aria-label="Beranda Smart-TPS"
           >
@@ -123,7 +123,7 @@ export default function App() {
           {/* Navigation Icons */}
           <nav
             aria-label="Navigasi utama"
-            className="flex items-center gap-1.5 overflow-x-auto px-2 py-1 lg:my-auto lg:flex-col lg:gap-3 lg:overflow-visible lg:px-0"
+            className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto lg:flex-none lg:flex-col lg:items-stretch lg:gap-1 lg:overflow-visible lg:border-t lg:border-white/10 lg:pt-5"
           >
             {allowedNav.map((item) => {
               const active = tab === item.id;
@@ -135,20 +135,20 @@ export default function App() {
                   title={item.label}
                   aria-label={item.label}
                   aria-current={active ? 'page' : undefined}
-                  className={`group relative flex h-11 items-center gap-2 rounded-full px-3.5 text-xs font-semibold transition-all duration-200 lg:w-11 lg:justify-center lg:px-0 ${
-                    active
-                      ? 'bg-[#0F2A1D] text-white shadow-[0_8px_20px_rgba(15,42,29,0.25)]'
-                      : 'text-[#6B9071] hover:bg-[#F5F7F4] hover:text-[#0F2A1D]'
+                  className={`group relative flex shrink-0 items-center gap-3 rounded-[15px] px-2.5 py-2 text-left text-sm font-medium text-white transition-colors duration-200 lg:px-3 lg:py-2.5 ${
+                    active ? 'bg-vui-chip shadow-[0_3.5px_5.5px_rgba(0,0,0,0.02)]' : 'hover:bg-white/5'
                   }`}
                 >
                   <Uicon
                     name={item.icon}
                     variant={active ? 'sr' : 'rr'}
-                    className="text-[17px]"
+                    className={`h-[30px] w-[30px] rounded-[12px] text-[14px] ${
+                      active ? 'bg-vui-blue text-white' : 'bg-vui-chip text-vui-blue'
+                    }`}
                   />
-                  <span className="whitespace-nowrap lg:hidden">{item.label}</span>
-                  {/* Desktop Hover Tooltip */}
-                  <span className="pointer-events-none invisible absolute left-[calc(100%+12px)] z-50 hidden whitespace-nowrap rounded-xl bg-[#0F2A1D] px-3 py-1.5 text-xs font-medium text-[#E3EED4] opacity-0 shadow-lg transition-all duration-150 group-hover:visible group-hover:opacity-100 lg:block">
+                  <span className="whitespace-nowrap max-sm:sr-only">{item.label}</span>
+                  {/* Tooltip lama (rail ikon) tidak dipakai karena label sudah terlihat */}
+                  <span className="hidden">
                     {item.label}
                   </span>
                 </button>
@@ -157,35 +157,35 @@ export default function App() {
           </nav>
 
           {/* Bottom Utility Icons */}
-          <div className="hidden flex-col items-center gap-2.5 lg:flex">
+          <div className="hidden items-center justify-center gap-2.5 lg:mt-auto lg:flex">
             <button
               type="button"
               onClick={() => setSimOpen(true)}
               title="Simulasi Sensor IoT"
               aria-label="Buka Simulasi Sensor IoT"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-[#6B9071] transition-colors hover:bg-[#F5F7F4] hover:text-[#0F2A1D]"
+              className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-vui-chip text-vui-blue transition-colors hover:bg-white/10 hover:text-vui-cyan"
             >
-              <Uicon name="microchip" className="text-[17px]" />
+              <Uicon name="microchip" className="text-[16px]" />
             </button>
             <button
               type="button"
               onClick={loadAll}
               title="Segarkan Data"
               aria-label="Segarkan Data"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-[#6B9071] transition-colors hover:bg-[#F5F7F4] hover:text-[#0F2A1D]"
+              className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-vui-chip text-vui-blue transition-colors hover:bg-white/10 hover:text-vui-cyan"
             >
-              <Uicon name="refresh" className="text-[16px]" />
+              <Uicon name="refresh" className="text-[15px]" />
             </button>
           </div>
         </aside>
 
         {/* Main Workspace Area */}
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* Top Header Bar (Matches "My Farm  [North Fields v] ... [Search] [Gear] [Bell] [Avatar]") */}
-          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F0F4EE] px-5 py-4 lg:px-7">
+          {/* Header atas: judul halaman, filter wilayah, peran, pencarian, aksi */}
+          <header className="flex flex-wrap items-center justify-between gap-3 px-1 pt-2 pb-1 lg:px-0">
             <div className="flex flex-wrap items-center gap-3">
-              <Logo size={34} withWordmark className="hidden border-r border-[#E5ECE4] pr-4 md:inline-flex" />
-              <h1 className="text-xl font-extrabold tracking-tight text-[#0F2A1D] sm:text-[23px]">
+              <Logo size={34} withWordmark className="border-r border-white/10 pr-4 max-md:hidden lg:hidden" />
+              <h1 className="text-lg font-bold text-white sm:text-xl">
                 {activeNavMeta.title}
               </h1>
 
@@ -199,7 +199,7 @@ export default function App() {
                     id="kelurahan-header-filter"
                     value={kelurahanFilter}
                     onChange={(e) => setKelurahanFilter(e.target.value)}
-                    className="appearance-none rounded-full bg-[#F5F7F4] py-2 pr-8 pl-4 text-xs font-semibold text-[#0F2A1D] transition-colors hover:bg-[#E3EED4]/75"
+                    className="appearance-none border py-2 pr-8 pl-4 text-xs font-semibold text-white transition-colors hover:bg-white/10"
                   >
                     <option value="ALL">Kec. Kedungkandang (20 TPS)</option>
                     {kelurahanOptions.map((kel) => (
@@ -210,11 +210,11 @@ export default function App() {
                   </select>
                   <Uicon
                     name="angle-down"
-                    className="pointer-events-none absolute right-3 text-[11px] text-[#375534]"
+                    className="pointer-events-none absolute right-3 text-[11px] text-vui-cyan"
                   />
                 </div>
               ) : (
-                <span className="rounded-full bg-[#E3EED4]/70 px-3.5 py-1.5 text-xs font-semibold text-[#375534]">
+                <span className="rounded-[12px] border border-vui-blue/30 bg-vui-blue/15 px-3.5 py-1.5 text-xs font-semibold text-vui-cyan">
                   DLH Kota Malang · Pilot Kedungkandang
                 </span>
               )}
@@ -224,11 +224,11 @@ export default function App() {
             <div className="flex flex-wrap items-center gap-2.5">
               {/* Role Filter Switcher Pill */}
               <div
-                className="inline-flex items-center gap-1 rounded-full bg-[#F5F7F4] p-1"
+                className="inline-flex items-center gap-1 rounded-[15px] border border-white/15 bg-vui-navy-deep/60 p-1"
                 role="group"
                 aria-label="Pilih peran pengguna"
               >
-                <span className="hidden pl-2.5 text-[#6B9071] sm:inline-flex" title="Peran Akses">
+                <span className="hidden pl-2.5 text-vui-gray sm:inline-flex" title="Peran Akses">
                   <Uicon name="filters" className="text-xs" />
                 </span>
                 {(['admin', 'petugas', 'warga'] as UserRole[]).map((r) => (
@@ -236,10 +236,10 @@ export default function App() {
                     key={r}
                     type="button"
                     onClick={() => handleRoleSwitch(r)}
-                    className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
+                    className={`rounded-[11px] px-3 py-1.5 text-xs font-medium transition-colors duration-200 ${
                       role === r
-                        ? 'bg-[#0F2A1D] text-white shadow-xs'
-                        : 'text-[#526658] hover:text-[#0F2A1D]'
+                        ? 'bg-vui-blue text-white shadow-[0_4px_12px_rgba(0,117,255,0.4)]'
+                        : 'text-vui-gray hover:text-white'
                     }`}
                   >
                     {ROLE_META[r].label}
@@ -254,7 +254,7 @@ export default function App() {
                 </label>
                 <Uicon
                   name="search"
-                  className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-xs text-[#6B9071]"
+                  className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-xs text-vui-gray"
                 />
                 <input
                   id="global-tps-search"
@@ -267,7 +267,7 @@ export default function App() {
                     }
                   }}
                   placeholder="Cari TPS, kode, kelurahan..."
-                  className="w-48 rounded-full bg-[#F5F7F4] py-2 pr-4 pl-9 text-xs font-medium text-[#0F2A1D] placeholder:text-[#6B9071] transition-colors focus:bg-white xl:w-60"
+                  className="w-48 border py-2 pr-4 pl-9 text-xs font-medium text-white placeholder:text-vui-gray-dark transition-colors xl:w-60"
                 />
               </div>
 
@@ -277,9 +277,9 @@ export default function App() {
                 onClick={() => setSimOpen(true)}
                 title="Simulasi Sensor Lapangan"
                 aria-label="Buka panel simulasi sensor"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F5F7F4] text-[#0F2A1D] transition-colors hover:bg-[#E3EED4]"
+                className="flex h-10 w-10 items-center justify-center rounded-[15px] bg-vui-blue text-white shadow-[0_4px_14px_rgba(0,117,255,0.4)] transition-colors hover:bg-vui-blue-dark"
               >
-                <Uicon name="microchip" className="text-[15px] text-[#375534]" />
+                <Uicon name="microchip" className="text-[15px]" />
               </button>
 
               {/* Settings Shortcut */}
@@ -289,10 +289,10 @@ export default function App() {
                   onClick={() => setTab('konfigurasi')}
                   title="Pengaturan Sensor & Log"
                   aria-label="Buka pengaturan sensor"
-                  className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+                  className={`flex h-10 w-10 items-center justify-center rounded-[15px] border transition-colors ${
                     tab === 'konfigurasi'
-                      ? 'bg-[#E3EED4] text-[#0F2A1D]'
-                      : 'bg-[#F5F7F4] text-[#0F2A1D] hover:bg-[#E3EED4]'
+                      ? 'border-vui-blue/40 bg-vui-blue/15 text-vui-cyan'
+                      : 'border-white/15 bg-white/5 text-vui-cyan hover:bg-white/10'
                   }`}
                 >
                   <Uicon name="settings" className="text-[15px]" />
@@ -305,11 +305,11 @@ export default function App() {
                 onClick={() => setTgOpen(true)}
                 title="Notifikasi Telegram Petugas DLH"
                 aria-label="Buka notifikasi Telegram"
-                className="relative flex h-10 w-10 items-center justify-center rounded-full bg-[#F5F7F4] text-[#0F2A1D] transition-colors hover:bg-[#E3EED4]"
+                className="relative flex h-10 w-10 items-center justify-center rounded-[15px] border border-white/15 bg-white/5 text-vui-cyan transition-colors hover:bg-white/10"
               >
                 <Uicon name="bell" className="text-[15px]" />
                 {overview && overview.summary.active_alarm_count > 0 ? (
-                  <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold text-white shadow-xs tabular-nums">
+                  <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-vui-red px-1 text-[10px] font-bold text-white shadow-xs tabular-nums">
                     {overview.summary.active_alarm_count}
                   </span>
                 ) : null}
@@ -318,7 +318,7 @@ export default function App() {
               {/* Active Role Avatar */}
               <div
                 title={`Masuk sebagai ${ROLE_META[role].label}`}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#375534] to-[#0F2A1D] text-[11px] font-extrabold tracking-wider text-[#E3EED4] shadow-xs select-none"
+                className="flex h-10 w-10 items-center justify-center rounded-[15px] bg-gradient-to-br from-vui-blue to-vui-cyan text-[11px] font-extrabold tracking-wider text-white shadow-[0_4px_12px_rgba(0,117,255,0.35)] select-none"
               >
                 {ROLE_META[role].badge}
               </div>
@@ -326,10 +326,10 @@ export default function App() {
           </header>
 
           {/* Main Content Body */}
-          <main className="flex-1 px-4 py-4 sm:px-6 lg:px-7 lg:py-5">
+          <main className="w-full flex-1 py-3 lg:py-4">
             {apiError ? (
-              <div className="mb-4 flex items-center gap-3 rounded-2xl border border-[#FCA5A5] bg-[#FEF2F2] px-4 py-3 text-xs text-[#991B1B]">
-                <Uicon name="triangle-warning" className="text-base text-[#DC2626]" />
+              <div className="mb-4 flex items-center gap-3 rounded-[20px] border border-vui-red/40 bg-vui-red/10 px-4 py-3 text-xs text-[#FF8E8E]">
+                <Uicon name="triangle-warning" className="text-base text-[#FF6B6B]" />
                 <div>
                   <strong>Koneksi server terputus:</strong> {apiError}
                 </div>
@@ -339,17 +339,17 @@ export default function App() {
             {loading ? (
               <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
                 <div className="space-y-4 xl:col-span-7">
-                  <div className="h-12 animate-pulse rounded-full bg-[#F5F7F4]" />
+                  <div className="vui-card h-12 animate-pulse" />
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="h-44 animate-pulse rounded-[24px] bg-[#F5F7F4]" />
-                    <div className="h-44 animate-pulse rounded-[24px] bg-[#F5F7F4]" />
+                    <div className="vui-card h-44 animate-pulse" />
+                    <div className="vui-card h-44 animate-pulse" />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="h-60 animate-pulse rounded-[24px] bg-[#E3EED4]/60" />
-                    <div className="h-60 animate-pulse rounded-[24px] bg-[#F5F7F4]" />
+                    <div className="vui-card h-60 animate-pulse" />
+                    <div className="vui-card h-60 animate-pulse" />
                   </div>
                 </div>
-                <div className="h-[540px] animate-pulse rounded-[28px] bg-[#E3EED4]/50 xl:col-span-5" />
+                <div className="vui-card h-[540px] animate-pulse xl:col-span-5" />
               </div>
             ) : tab === 'dashboard' ? (
               <DashboardView
