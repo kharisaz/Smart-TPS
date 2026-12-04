@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Smart-TPS">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1D3D2B"/>
+      <stop offset="1" stop-color="#0F2A1D"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#bg)"/>
+  <path d="M32 12C23.7 12 17 18.7 17 27c0 10 11 18 15 24 4-6 15-14 15-24 0-8.300-6.700-15-15-15Z" fill="#E3EED4"/>
+  <path d="M32 35.500c-6-2.500-7-8.500 0-15 7 6.500 6 12.500 0 15Z" fill="#375534"/>
+  <path d="M32 34V25" stroke="#E3EED4" stroke-width="1.400" stroke-linecap="round"/>
+  <path d="M45 13a6 6 0 0 1 6 6M45 8a11 11 0 0 1 11 11" fill="none" stroke="#6B9071" stroke-width="2.600" stroke-linecap="round"/>
+</svg>

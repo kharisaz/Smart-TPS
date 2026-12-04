@@ -1,21 +1,53 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
+@import "@flaticon/flaticon-uicons/css/regular/rounded.css";
+@import "@flaticon/flaticon-uicons/css/solid/rounded.css";
+@import "@flaticon/flaticon-uicons/css/brands/all.css";
 
 @theme {
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --color-civic-pine: #0F5C4A;
-  --color-civic-pine-dark: #0A4336;
-  --color-civic-bg: #F3F5F4;
-  --color-civic-border: #DDE3E0;
-  --color-civic-ink: #15201D;
-  --color-civic-muted: #53635E;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Uxintace Botanical Forest Palette */
+  --color-forest-950: #0F2A1D;
+  --color-forest-800: #1D3D2B;
+  --color-forest-700: #375534;
+  --color-sage-500: #6B9071;
+  --color-sage-300: #AEC3B0;
+  --color-dew-100: #E3EED4;
+
+  /* Soft Bento Surfaces */
+  --color-bento-bg: #F5F7F4;
+  --color-bento-hover: #ECF2EA;
+  --color-bento-border: #DCE5DC;
+  --color-bento-muted: #526658;
 }
 
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #F3F5F4;
-    color: #15201D;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(227, 238, 212, 0.85) 0%, transparent 45%),
+      radial-gradient(circle at 88% 90%, rgba(107, 144, 113, 0.35) 0%, transparent 50%),
+      linear-gradient(135deg, #B8CEB6 0%, #9AB89D 48%, #7FA384 100%);
+    background-attachment: fixed;
+    color: #0F2A1D;
+    min-height: 100vh;
+  }
+
+  /* Restore pointer cursor removed in Tailwind v4 Preflight */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  a[href],
+  summary {
+    cursor: pointer;
+  }
+
+  /* WCAG AA/AAA visible focus ring */
+  :focus-visible {
+    outline: 2px solid #375534;
+    outline-offset: 2px;
   }
 }
 
@@ -23,13 +55,104 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Signature Bento Visual Surfaces (Inspired by Reference Dashboard) */
+.bg-hatched-track {
+  background-image: repeating-linear-gradient(
+    -55deg,
+    #F4F7F3 0px,
+    #F4F7F3 5px,
+    #E8EFE6 5px,
+    #E8EFE6 10px
+  );
+}
+
+.bg-hatched-green {
+  background-image: repeating-linear-gradient(
+    -60deg,
+    #4F8A49 0px,
+    #4F8A49 5px,
+    #6BC25E 5px,
+    #6BC25E 9px
+  );
+}
+
+.bg-hatched-amber {
+  background-image: repeating-linear-gradient(
+    -60deg,
+    #E5A923 0px,
+    #E5A923 5px,
+    #F8CA4D 5px,
+    #F8CA4D 9px
+  );
+}
+
+.bg-soil-card {
+  background:
+    radial-gradient(circle at 82% 22%, rgba(227, 238, 212, 0.38) 0%, transparent 42%),
+    linear-gradient(150deg, #375534 0%, #587D5C 52%, #6B9071 100%);
+}
+
+.ruler-ticks {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.5) 0px,
+    rgba(255, 255, 255, 0.5) 1px,
+    transparent 1px,
+    transparent 5px
+  );
+}
+
+/* Leaflet Customizations */
 .leaflet-container {
   font-family: var(--font-sans);
   z-index: 1;
+  background: #E6EFE4;
 }
 
 .leaflet-popup-content-wrapper {
-  border-radius: 10px;
-  border: 1px solid #DDE3E0;
-  box-shadow: 0 8px 24px rgba(21, 32, 29, 0.12);
+  border-radius: 18px;
+  border: 1px solid rgba(174, 195, 176, 0.65);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 14px 34px rgba(15, 42, 29, 0.16);
+  color: #0F2A1D;
+}
+
+.leaflet-popup-tip {
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.tps-div-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+@keyframes tpsPulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.tps-pulse-ring {
+  animation: tpsPulse 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

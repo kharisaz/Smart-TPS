@@ -1260,3 +1260,11 @@ def satu_data_csv():
             "Content-Disposition": 'attachment; filename="smart_tps_kedungkandang_satu_data.csv"'
         },
     )
+
+
+# Serve built frontend from the same service when frontend/dist exists (Docker / production).
+# shortcut: SQLite + uploads live on container disk (reset on free-tier restarts); move to external DB/S3 if persistence across deploys is needed.
+FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+if FRONTEND_DIST.is_dir():
+    app.mount("/", StaticFiles(directory=str(FRONTEND_DIST), html=True), name="frontend")
+

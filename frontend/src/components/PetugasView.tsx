@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, ExternalLink, MapPin, Monitor, Smartphone, Truck } from 'lucide-react';
 import { api } from '../api';
 import type { RitaseLog, RoutePlanResponse, TpsNode } from '../types';
 import { formatTimeWib } from '../utils/format';
+import { Logo } from './Logo';
+import { Uicon } from './Uicon';
 
 interface Props {
   nodes: TpsNode[];
@@ -40,6 +41,12 @@ export function PetugasView({ nodes, onConfirmed }: Props) {
     [plan, selectedTruck]
   );
 
+  const completedStopsCount = useMemo(() => {
+    if (!activeRoute) return 0;
+    return activeRoute.stops.filter((st) => (nodeMap.get(st.tps_id)?.fill_pct ?? st.fill_pct) < 20)
+      .length;
+  }, [activeRoute, nodeMap]);
+
   async function handleConfirm(tpsId: string) {
     if (!activeRoute) return;
     setSubmittingId(tpsId);
@@ -62,78 +69,80 @@ export function PetugasView({ nodes, onConfirmed }: Props) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DDE3E0] bg-white px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[26px] bg-[#F5F7F4] px-5 py-4">
         <div>
-          <h2 className="text-base font-semibold text-[#15201D]">
+          <h2 className="text-base font-extrabold text-[#0F2A1D]">
             Aplikasi Tugas Petugas Lapangan
           </h2>
-          <p className="mt-0.5 text-xs text-[#4B5B56]">
-            Dirancang sederhana bagi Pasukan Kuning dan sopir truk untuk melihat urutan TPS hari ini
-            dan mengonfirmasi pengangkutan dalam satu sentuhan.
+          <p className="mt-0.5 text-xs text-[#526658]">
+            Dirancang dengan tombol sentuh besar (≥44px) bagi Pasukan Kuning &amp; sopir truk untuk
+            melihat urutan TPS dan mengonfirmasi pengangkutan.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="inline-flex rounded-full bg-white p-1 shadow-2xs">
           <button
             type="button"
             onClick={() => setMobilePreview(true)}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium ${
-              mobilePreview
-                ? 'bg-[#0F5C4A] text-white'
-                : 'border border-[#DDE3E0] bg-white text-[#4B5B56]'
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors ${
+              mobilePreview ? 'bg-[#0F2A1D] text-white' : 'text-[#526658] hover:text-[#0F2A1D]'
             }`}
           >
-            <Smartphone className="h-3.5 w-3.5" /> Tampilan HP
+            <Uicon name="smartphone" className="text-xs" /> Tampilan HP
           </button>
           <button
             type="button"
             onClick={() => setMobilePreview(false)}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium ${
-              !mobilePreview
-                ? 'bg-[#0F5C4A] text-white'
-                : 'border border-[#DDE3E0] bg-white text-[#4B5B56]'
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors ${
+              !mobilePreview ? 'bg-[#0F2A1D] text-white' : 'text-[#526658] hover:text-[#0F2A1D]'
             }`}
           >
-            <Monitor className="h-3.5 w-3.5" /> Layar Penuh
+            <Uicon name="computer" className="text-xs" /> Layar Penuh
           </button>
         </div>
       </div>
 
       {toast ? (
-        <div className="flex items-center gap-2 rounded-xl border border-[#86EFAC] bg-[#ECFDF3] px-4 py-3 text-xs font-medium text-[#15803D]">
-          <CheckCircle2 className="h-4 w-4 shrink-0" /> {toast}
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center gap-2.5 rounded-2xl border border-[#AEC3B0] bg-[#E3EED4] px-4 py-3 text-xs font-semibold text-[#0F2A1D]"
+        >
+          <Uicon name="check-circle" variant="sr" className="text-base text-[#375534]" /> {toast}
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className={mobilePreview ? 'flex justify-center lg:col-span-6' : 'lg:col-span-7'}>
           <div
             className={
               mobilePreview
-                ? 'w-full max-w-[390px] overflow-hidden rounded-[28px] border-4 border-[#15201D] bg-[#F3F5F4] shadow-sm'
-                : 'w-full overflow-hidden rounded-xl border border-[#DDE3E0] bg-[#F3F5F4]'
+                ? 'w-full max-w-[400px] overflow-hidden rounded-[34px] border-[5px] border-[#0F2A1D] bg-[#F5F7F4] shadow-xl'
+                : 'w-full overflow-hidden rounded-[26px] border border-[#DCE5DC] bg-[#F5F7F4]'
             }
           >
-            <div className="bg-[#0F5C4A] px-4 py-4 text-white">
+            <div className="bg-soil-card px-5 py-5 text-white">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-xs text-white/80">DLH Kota Malang — Kedungkandang</div>
-                  <div className="text-base font-bold">Daftar Tugas Harian</div>
+                  <div className="text-xs font-medium text-[#E3EED4]">
+                    DLH Kota Malang — Kedungkandang
+                  </div>
+                  <div className="text-lg font-extrabold">Daftar Tugas Harian</div>
                 </div>
-                <Truck className="h-6 w-6 text-white/90" />
+                <Logo size={42} />
               </div>
 
               {plan && plan.dynamic.routes.length > 0 ? (
-                <div className="mt-3 flex gap-1.5 overflow-x-auto pb-0.5">
+                <div className="mt-3.5 flex gap-2 overflow-x-auto pb-1">
                   {plan.dynamic.routes.map((r) => (
                     <button
                       key={r.vehicle_id}
                       type="button"
                       onClick={() => setSelectedTruck(r.vehicle_id)}
-                      className={`shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+                      className={`min-h-[38px] shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
                         activeRoute?.vehicle_id === r.vehicle_id
-                          ? 'bg-white text-[#0F5C4A]'
-                          : 'bg-white/15 text-white hover:bg-white/25'
+                          ? 'bg-[#0F2A1D] text-[#E3EED4] shadow-sm'
+                          : 'bg-white/18 text-white hover:bg-white/28'
                       }`}
                     >
                       {r.vehicle_id} ({r.stops.length} TPS)
@@ -144,25 +153,40 @@ export function PetugasView({ nodes, onConfirmed }: Props) {
             </div>
 
             {activeRoute ? (
-              <div className="space-y-3 p-3.5">
-                <div className="flex items-center justify-between rounded-xl border border-[#DDE3E0] bg-white px-3.5 py-2.5 text-xs">
-                  <div>
-                    <div className="font-semibold text-[#15201D]">
-                      {activeRoute.plate} ({activeRoute.driver_code})
+              <div className="space-y-3 p-4">
+                {/* Route Summary & Progress Pill */}
+                <div className="rounded-2xl bg-white p-3.5 shadow-2xs">
+                  <div className="flex items-center justify-between text-xs">
+                    <div>
+                      <div className="font-extrabold text-[#0F2A1D]">
+                        {activeRoute.plate} ({activeRoute.driver_code})
+                      </div>
+                      <div className="text-[#526658]">
+                        {activeRoute.distance_km} km · ~{activeRoute.est_duration_min} menit
+                      </div>
                     </div>
-                    <div className="text-[#4B5B56]">
-                      Perkiraan rute: {activeRoute.distance_km} km (~{activeRoute.est_duration_min}{' '}
-                      menit)
+                    <div className="text-right tabular-nums">
+                      <div className="font-extrabold text-[#375534]">
+                        Selesai {completedStopsCount}/{activeRoute.stops.length}
+                      </div>
+                      <div className="text-[11px] text-[#6B9071]">
+                        {activeRoute.load_m3}/{activeRoute.capacity_m3} m³
+                      </div>
                     </div>
                   </div>
-                  <div className="text-right tabular-nums">
-                    <div className="font-bold text-[#0F5C4A]">{activeRoute.load_m3} m³</div>
-                    <div className="text-[11px] text-[#4B5B56]">
-                      kap. {activeRoute.capacity_m3} m³
-                    </div>
+                  <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[#ECF1EA]">
+                    <div
+                      style={{
+                        width: `${Math.round(
+                          (completedStopsCount / Math.max(1, activeRoute.stops.length)) * 100
+                        )}%`,
+                      }}
+                      className="h-full rounded-full bg-gradient-to-r from-[#375534] to-[#6B9071] transition-all duration-300"
+                    />
                   </div>
                 </div>
 
+                {/* Stops List */}
                 <div className="space-y-2.5">
                   {activeRoute.stops.map((st) => {
                     const live = nodeMap.get(st.tps_id);
@@ -173,30 +197,32 @@ export function PetugasView({ nodes, onConfirmed }: Props) {
                     return (
                       <div
                         key={st.tps_id}
-                        className={`rounded-xl border bg-white p-3.5 ${
-                          alreadyDone ? 'border-[#86EFAC] bg-[#F7FDF9]' : 'border-[#DDE3E0]'
+                        className={`rounded-2xl border p-4 transition-colors ${
+                          alreadyDone
+                            ? 'border-[#AEC3B0] bg-[#E3EED4]/55'
+                            : 'border-[#E5ECE4] bg-white'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-start gap-2.5">
+                          <div className="flex items-start gap-3">
                             <span
-                              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular-nums ${
+                              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-extrabold tabular-nums ${
                                 alreadyDone
-                                  ? 'bg-[#15803D] text-white'
-                                  : 'bg-[#0F5C4A] text-white'
+                                  ? 'bg-[#375534] text-white'
+                                  : 'bg-[#0F2A1D] text-[#E3EED4]'
                               }`}
                             >
                               {st.order}
                             </span>
                             <div>
-                              <div className="text-sm font-semibold text-[#15201D]">{st.name}</div>
-                              <div className="text-xs text-[#4B5B56]">Kel. {st.kelurahan}</div>
+                              <div className="text-sm font-bold text-[#0F2A1D]">{st.name}</div>
+                              <div className="text-xs text-[#526658]">Kel. {st.kelurahan}</div>
                             </div>
                           </div>
                           <span
-                            className={`rounded-md px-2 py-0.5 text-xs font-bold tabular-nums ${
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-extrabold tabular-nums ${
                               alreadyDone
-                                ? 'bg-[#ECFDF3] text-[#15803D]'
+                                ? 'bg-[#E3EED4] text-[#375534]'
                                 : liveFill >= 80
                                   ? 'bg-[#FEE2E2] text-[#B91C1C]'
                                   : 'bg-[#FEF3C7] text-[#B45309]'
@@ -206,29 +232,35 @@ export function PetugasView({ nodes, onConfirmed }: Props) {
                           </span>
                         </div>
 
-                        <div className="mt-3 flex items-center gap-2">
+                        {/* 44px+ Thumb-Zone Field Buttons */}
+                        <div className="mt-3.5 flex items-center gap-2.5">
                           <a
                             href={mapsUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#DDE3E0] bg-white px-3 py-2 text-xs font-medium text-[#15201D] hover:bg-[#F3F5F4]"
+                            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[#DCE5DC] bg-[#F5F7F4] px-3 py-2.5 text-xs font-bold text-[#0F2A1D] hover:bg-[#E3EED4]"
                           >
-                            <MapPin className="h-3.5 w-3.5 text-[#0F5C4A]" /> Arah Peta
-                            <ExternalLink className="h-3 w-3 text-[#4B5B56]" />
+                            <Uicon name="map-marker" className="text-xs text-[#375534]" />
+                            Arah Peta
+                            <Uicon
+                              name="arrow-up-right-from-square"
+                              className="text-[10px] text-[#6B9071]"
+                            />
                           </a>
 
                           {alreadyDone ? (
-                            <div className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#ECFDF3] px-3 py-2 text-xs font-semibold text-[#15803D]">
-                              <CheckCircle2 className="h-4 w-4" /> Sudah Diangkut
+                            <div className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#E3EED4] px-3 py-2.5 text-xs font-extrabold text-[#375534]">
+                              <Uicon name="check-circle" variant="sr" className="text-sm" />
+                              Sudah Diangkut
                             </div>
                           ) : (
                             <button
                               type="button"
                               disabled={submittingId === st.tps_id}
                               onClick={() => handleConfirm(st.tps_id)}
-                              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#0F5C4A] px-3 py-2 text-xs font-semibold text-white hover:bg-[#0A4336] disabled:opacity-60"
+                              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#0F2A1D] px-3 py-2.5 text-xs font-bold text-white hover:bg-[#375534] disabled:opacity-60"
                             >
-                              <CheckCircle2 className="h-4 w-4" />
+                              <Uicon name="check-circle" className="text-sm text-[#E3EED4]" />
                               {submittingId === st.tps_id ? 'Menyimpan...' : 'Sudah Diangkut'}
                             </button>
                           )}
@@ -238,38 +270,38 @@ export function PetugasView({ nodes, onConfirmed }: Props) {
                   })}
                 </div>
 
-                <div className="rounded-lg bg-white px-3 py-2 text-center text-[11px] text-[#4B5B56]">
-                  Tujuan akhir pembuangan: <strong>TPA Supit Urang</strong>
+                <div className="rounded-full bg-white px-4 py-2.5 text-center text-xs text-[#526658]">
+                  Tujuan akhir pembuangan: <strong className="text-[#0F2A1D]">TPA Supit Urang</strong>
                 </div>
               </div>
             ) : (
-              <div className="p-6 text-center text-xs text-[#4B5B56]">
+              <div className="p-6 text-center text-xs text-[#526658]">
                 Belum ada daftar rute aktif. Susun rute terlebih dahulu di menu Rute Pengangkutan.
               </div>
             )}
           </div>
         </div>
 
+        {/* Recorded Ritase Log */}
         <div className={mobilePreview ? 'lg:col-span-6' : 'lg:col-span-5'}>
-          <div className="overflow-hidden rounded-xl border border-[#DDE3E0] bg-white">
-            <div className="border-b border-[#DDE3E0] px-5 py-3.5">
-              <h3 className="text-sm font-semibold text-[#15201D]">Riwayat Pengangkutan Tercatat</h3>
-              <p className="mt-0.5 text-xs text-[#4B5B56]">
-                Setiap konfirmasi petugas tersimpan otomatis dengan kode petugas dan tidak dapat
-                diubah kembali.
+          <div className="overflow-hidden rounded-[26px] border border-[#E5ECE4] bg-white">
+            <div className="border-b border-[#ECF1EA] bg-[#F5F7F4] px-5 py-4">
+              <h3 className="text-sm font-bold text-[#0F2A1D]">Riwayat Pengangkutan Tercatat</h3>
+              <p className="mt-0.5 text-xs text-[#526658]">
+                Setiap konfirmasi petugas tersimpan otomatis dengan kode petugas di basis data DLH.
               </p>
             </div>
-            <div className="divide-y divide-[#EDF1EF]">
+            <div className="max-h-[560px] divide-y divide-[#F0F4EE] overflow-y-auto">
               {ritase.map((r) => (
-                <div key={r.id} className="flex items-start justify-between gap-3 px-5 py-3 text-xs">
+                <div key={r.id} className="flex items-start justify-between gap-3 px-5 py-3.5 text-xs">
                   <div>
-                    <div className="font-semibold text-[#15201D]">{r.tps_name ?? r.tps_id}</div>
-                    <div className="mt-0.5 text-[#4B5B56]">
-                      {r.truck_id} | Petugas {r.driver_code} | Sebelum angkut {r.fill_before_pct}% (
+                    <div className="font-bold text-[#0F2A1D]">{r.tps_name ?? r.tps_id}</div>
+                    <div className="mt-0.5 text-[#526658]">
+                      {r.truck_id} · Petugas {r.driver_code} · Sebelum angkut {r.fill_before_pct}% (
                       {r.volume_m3} m³)
                     </div>
                   </div>
-                  <div className="shrink-0 text-right text-[11px] text-[#4B5B56] tabular-nums">
+                  <div className="shrink-0 text-right text-[11px] text-[#6B9071] tabular-nums">
                     {formatTimeWib(r.confirmed_at)}
                   </div>
                 </div>
